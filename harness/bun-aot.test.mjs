@@ -131,7 +131,7 @@ for (const [env, error] of [
       assert.equal(record.compilerProvenance, null);
       assert.equal(record.time, undefined);
       assert.equal(existsSync(stableCalls), false);
-      assert.equal(readFileSync(calls, "utf8").includes('"build"'), false);
+      assert.equal(readFileSync(calls, "utf8").includes('"compile"'), false);
     });
   });
 }
@@ -164,7 +164,7 @@ test("Bun AOT records exact canonical input, compile command and full verified p
     assert.deepEqual(record.compilerProvenance, data.meta.bunAot);
     for (const [key, value] of Object.entries(pin)) assert.equal(record.compilerProvenance[key], value);
     const commands = readFileSync(calls, "utf8").trim().split("\n").map(JSON.parse);
-    const compile = commands.find((args) => args[0] === "build");
+    const compile = commands.find((args) => args[0] === "compile");
     assert.deepEqual(record.compileCommand, [binary, ...compile]);
     assert.equal(compile.at(-1), path.join(dir, "benches", "test.ts"));
     assert.equal(record.artifactSha256, sha256(readFileSync(path.join(dir, record.artifactPath))));
@@ -213,7 +213,7 @@ test("Bun AOT rechecks compiler bytes before building and clears unattempted inp
     assert.equal(record.sourceSha256, null);
     assert.equal(record.compilerProvenance, null);
     assert.equal(record.output, undefined);
-    assert.equal(readFileSync(calls, "utf8").includes('"build"'), false);
+    assert.equal(readFileSync(calls, "utf8").includes('"compile"'), false);
   });
 });
 
