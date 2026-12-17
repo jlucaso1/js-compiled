@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { packageMetadata, wasmToolchainMetadata, wasmtimeVersion } from "./wasm-toolchain.mjs";
+import { cleverWasmVersion } from "./clever-wasm-toolchain.mjs";
 import { isPinnedBinaryen } from "./wasm-build-utils.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -26,12 +27,14 @@ const binaryenVersion = () => {
 };
 
 try {
-  const host = wasmtimeVersion();
-  if (runner === "js2wasm") {
-    console.log(`${readPackage("js2wasm")} + Binaryen ${binaryenVersion()} + ${host} (archive SHA-256 ${metadata.wasmtime.archiveSha256})`);
-  } else if (runner === "assemblyscript") {
+  const cleverHost = runner?.endsWith("-clever");
+  const host = cleverHost ? cleverWasmVersion() : wasmtimeVersion();
+  const base = cleverHost ? runner.slice(0, -"-clever".length) : runner;
+  if (base === "js2wasm") {
+    console.log(`${readPackage("js2wasm")} + Binaryen ${binaryenVersion()} + ${host}${cleverHost ? "" : ` (archive SHA-256 ${metadata.wasmtime.archiveSha256})`}`);
+  } else if (base === "assemblyscript") {
     const ascBinaryen = readPackage("assemblyscriptBinaryen", path.join(ROOT, "node_modules", "assemblyscript", "node_modules", "binaryen", "package.json"));
-    console.log(`${readPackage("assemblyscript")} + ${readPackage("wasiShim")} + ${ascBinaryen} + ${readPackage("typescript")} + ${host} (archive SHA-256 ${metadata.wasmtime.archiveSha256})`);
+    console.log(`${readPackage("assemblyscript")} + ${readPackage("wasiShim")} + ${ascBinaryen} + ${readPackage("typescript")} + ${host}${cleverHost ? "" : ` (archive SHA-256 ${metadata.wasmtime.archiveSha256})`}`);
   } else {
     throw new Error(`unknown Wasm runner ${runner}`);
   }

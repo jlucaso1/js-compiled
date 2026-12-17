@@ -60,8 +60,10 @@ if (data.meta.commit) md.push(`- Repository commit: \`${data.meta.commit}\``);
 md.push(`- ${data.meta.opts.runs} timed runs per pair after ${data.meta.opts.warmup} warmup, median reported`);
 md.push(`- Spawn overhead (\`/bin/true\`): ${data.meta.spawnOverheadMs.median.toFixed(2)} ms`);
 if (runners.some((r) => benches.some((b) => rec(b, r)?.artifactKind === "wasm"))) {
-  md.push("- Wasm timing and RSS measure the actual cold `wasmtime run` process (including module validation/host compilation); the `.wasm` module is not a self-contained executable.");
-  md.push(`- Pinned Wasmtime: ${data.meta.wasmtimeHostVersion ?? `unavailable (expected ${data.meta.toolchains?.wasmtime?.version ?? "unknown"})`}; Wasm module and host executable sizes are reported separately.\n`);
+  md.push("- Wasm timing and RSS measure the actual cold Wasm host process for each runner (including module validation/host compilation); the `.wasm` module is not a self-contained executable.");
+  md.push(`- Pinned Wasmtime: ${data.meta.wasmtimeHostVersion ?? `unavailable (expected ${data.meta.toolchains?.wasmtime?.version ?? "unknown"})`}; Wasm module and host executable sizes are reported separately.`);
+  if (data.meta.cleverWasmHostVersion) md.push(`- Pinned clever-wasm: ${data.meta.cleverWasmHostVersion}.`);
+  md.push("");
 } else md.push("");
 md.push("### Versions\n");
 md.push(mdTable([["runner", "version"], ...runners.map((r) => [r, benches.map((b) => rec(b, r)?.version).find(Boolean) ?? "-"])]));
@@ -298,7 +300,7 @@ body.embed h1{font-size:1.15rem}
 <dt>Finished</dt><dd>${esc(data.meta.finishedAt ?? data.meta.startedAt)}</dd>
 <dt>Machine</dt><dd>${esc(data.meta.cpuModel ?? "unknown")} · ${data.meta.cpus} threads · ${data.meta.totalMemGb} GB · ${esc(data.meta.platform)}/${esc(data.meta.arch)}</dd>
 ${data.meta.commit ? `<dt>Commit</dt><dd>${hashDisclosure(data.meta.commit)}</dd>` : ""}
-<dt>Method</dt><dd>${data.meta.opts.runs} timed runs after ${data.meta.opts.warmup} warmup, median reported · spawn overhead ${data.meta.spawnOverheadMs.median.toFixed(2)} ms${data.meta.wasmtimeHostVersion ? ` · Wasmtime ${esc(data.meta.wasmtimeHostVersion)}` : ""}</dd>
+<dt>Method</dt><dd>${data.meta.opts.runs} timed runs after ${data.meta.opts.warmup} warmup, median reported · spawn overhead ${data.meta.spawnOverheadMs.median.toFixed(2)} ms${data.meta.wasmtimeHostVersion ? ` · Wasmtime ${esc(data.meta.wasmtimeHostVersion)}` : ""}${data.meta.cleverWasmHostVersion ? ` · clever-wasm ${esc(data.meta.cleverWasmHostVersion)}` : ""}</dd>
 ${data.meta.shards ? `<dt>Sharding</dt><dd>${data.meta.shards.length} CI jobs, one per bench &mdash; runners within a bench share a machine, different benches may not</dd>` : ""}
 </dl>
 <table class="versions"><thead><tr><th scope="col">runner</th><th scope="col" class="l">version / full provenance</th></tr></thead><tbody>${versionRows}${porfforCommitRow}

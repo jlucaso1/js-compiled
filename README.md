@@ -37,6 +37,8 @@ Extras, with `--runners=all`:
 | `jz-native` | [jz](https://jz.js.org/) → WebAssembly → WABT `wasm2c` → `clang -O3`, standalone native executable; source revisions pinned in `scripts/setup-jz-native.sh` |
 | `js2wasm` | [loopdive/js2](https://github.com/loopdive/js2) → WasmGC/WASI, executed by pinned Wasmtime |
 | `assemblyscript` | AssemblyScript → Wasm/WASI with its incremental runtime and WASI shim, executed by pinned Wasmtime |
+| `js2wasm-clever` | Same js2wasm WasmGC/WASI modules, executed by pinned clever-wasm |
+| `assemblyscript-clever` | Same AssemblyScript Wasm/WASI modules, executed by pinned clever-wasm |
 
 `bun-compile` and the `deno-compile` runners embed the whole runtime. They are
 not AOT compilers; they anchor the binary-size column against real AOT output.
@@ -45,7 +47,8 @@ not AOT compilers; they anchor the binary-size column against real AOT output.
 
 ```sh
 npm ci
-./scripts/setup.sh                 # vendors native tools, pinned jz/WABT, and Wasmtime
+./scripts/setup.sh                 # vendors native tools, pinned jz/WABT, Wasmtime, and clever-wasm
+./scripts/setup-clever-wasm.sh     # rebuilds the pinned clever-wasm host alone, Linux x86_64/arm64
 ./scripts/setup-bun-aot.sh         # optional experimental Bun AOT, Linux x86_64
 ./scripts/setup-tsn.sh             # optional tsn, Linux x86_64/arm64 or macOS arm64
 
@@ -97,10 +100,16 @@ GitHub READMEs strip iframes, so link instead of embedding there.
   with `-std=c++20 -O2 -ffp-contract=off`.
 - **jz-native** supports only the numeric `00-noop` and `10-fib` fixtures for
   now; other benches report as unsupported, not as passing.
-- **Wasm runners** time the whole `wasmtime run` process, host included, and
-  report module and host sizes separately. AssemblyScript uses a restricted
+- **Wasm runners** time the whole host process, host included, and report
+  module and host sizes separately. AssemblyScript uses a restricted
   adaptation for `10-fib.ts` only, recorded as `adapted` in the results;
   adapted passes do not count as direct TypeScript coverage.
+- **clever-wasm hosts** (`js2wasm-clever`, `assemblyscript-clever`) run the
+  same artifacts as the Wasmtime runners, measured as the `clever-wasm run`
+  process. The pinned build comes from `scripts/setup-clever-wasm.sh` and is
+  verified by provenance record, never by falling back to Wasmtime or PATH.
+  AssemblyScript modules run under its JIT; js2wasm WasmGC modules run in
+  its interpreter, so those timings measure interpreter execution.
 - Set `PERRY_BIN=/path/to/perry` to benchmark a local Perry build.
 
 ## Benchmarks
@@ -159,6 +168,7 @@ harness/run.mjs         orchestration, writes the result JSON
 harness/merge.mjs       merges CI shards into one result file
 harness/report.mjs      result JSON -> REPORT.md + site/
 scripts/setup.sh        toolchain setup, see Usage
+scripts/setup-clever-wasm.sh  builds and verifies the pinned clever-wasm host
 ```
 
 ## License

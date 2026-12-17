@@ -18,7 +18,7 @@ function fixture(run) {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "tsn-test-")));
   try {
     for (const subdir of ["harness", "benches", "scripts", "vendor/tsn/bin", "bin"]) mkdirSync(path.join(dir, subdir), { recursive: true });
-    for (const file of ["run.mjs", "exec.mjs", "runners.mjs", "wasm-toolchain.mjs", "bun-aot-toolchain.mjs", "tsn-toolchain.mjs", "tsn-build.mjs"]) {
+    for (const file of ["run.mjs", "exec.mjs", "runners.mjs", "wasm-toolchain.mjs", "bun-aot-toolchain.mjs", "tsn-toolchain.mjs", "tsn-build.mjs", "clever-wasm-toolchain.mjs"]) {
       copyFileSync(path.join(ROOT, "harness", file), path.join(dir, "harness", file));
     }
     copyFileSync(path.join(ROOT, "package-lock.json"), path.join(dir, "package-lock.json"));

@@ -8,6 +8,7 @@ import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { RUNNERS, CORE, ROOT, missingDependency } from "./runners.mjs";
 import { wasmToolchainMetadata, wasmtimeVersion } from "./wasm-toolchain.mjs";
+import { CLEVER_WASM_HOST_KIND, cleverWasmToolchainMetadata, cleverWasmVersion } from "./clever-wasm-toolchain.mjs";
 import { timeRun, rssRun, stats } from "./exec.mjs";
 
 const BENCH_DIR = path.join(ROOT, "benches");
@@ -201,9 +202,11 @@ async function build(name, runner, bench) {
       return { ok: false, buildMs: r.wallMs, status: "build-failed", phase: "build", error: "build manifest artifact size does not match emitted file" };
     }
     if (runner.artifactKind === "wasm") {
-      const host = manifest.runtimeDependencies?.find((dependency) => dependency.kind === "wasmtime-host");
-      if (!host || path.resolve(ROOT, host.path) !== path.resolve(runner.hostExecutable) || host.bytes !== runner.hostBytes() || !host.version?.includes(toolchains.wasmtime.version)) {
-        return { ok: false, buildMs: r.wallMs, status: "build-failed", phase: "build", error: "build manifest does not identify the pinned Wasmtime host and size" };
+      const hostKind = runner.hostKind ?? "wasmtime-host";
+      const hostVersionPin = hostKind === CLEVER_WASM_HOST_KIND ? toolchains.cleverWasm?.version : toolchains.wasmtime.version;
+      const host = manifest.runtimeDependencies?.find((dependency) => dependency.kind === hostKind);
+      if (!host || path.resolve(ROOT, host.path) !== path.resolve(runner.hostExecutable) || host.bytes !== runner.hostBytes() || !hostVersionPin || !host.version?.includes(hostVersionPin)) {
+        return { ok: false, buildMs: r.wallMs, status: "build-failed", phase: "build", error: `build manifest does not identify the pinned ${hostKind === CLEVER_WASM_HOST_KIND ? "clever-wasm" : "Wasmtime"} host and size` };
       }
     }
   }
@@ -235,9 +238,12 @@ mkdirSync(RESULT_DIR, { recursive: true });
 
 const versions = Object.fromEntries(await Promise.all(active.map(async (n) => [n, await version(n)])));
 const referenceVersion = versions.node ?? await version("node");
-const toolchains = wasmToolchainMetadata();
-const pinnedWasmtimeVersion = opts.runners.some((name) => RUNNERS[name].artifactKind === "wasm") && active.some((name) => RUNNERS[name].artifactKind === "wasm")
+const toolchains = { ...wasmToolchainMetadata(), cleverWasm: cleverWasmToolchainMetadata() };
+const pinnedWasmtimeVersion = active.some((name) => RUNNERS[name].artifactKind === "wasm" && RUNNERS[name].hostKind !== CLEVER_WASM_HOST_KIND)
   ? wasmtimeVersion()
+  : null;
+const pinnedCleverWasmVersion = active.some((name) => RUNNERS[name].hostKind === CLEVER_WASM_HOST_KIND)
+  ? cleverWasmVersion()
   : null;
 const porfforDir = path.join(ROOT, "vendor", "porffor");
 let porfforCommit = null;
@@ -308,6 +314,7 @@ const results = {
     bunAot: compilerProvenance["bun-aot"] ?? null,
     tsn: compilerProvenance["tsn"] ?? null,
     wasmtimeHostVersion: pinnedWasmtimeVersion,
+    cleverWasmHostVersion: pinnedCleverWasmVersion,
     selectedRunners: opts.runners,
     unavailableRunners: Object.fromEntries(unavailable),
     porfforCommit,
@@ -343,6 +350,7 @@ for (const bench of benches) {
       label: runner.label,
       version: versions[name] ?? null,
       artifactKind: runner.artifactKind ?? null,
+      hostKind: runner.artifactKind === "wasm" ? (runner.hostKind ?? "wasmtime-host") : null,
       sourcePolicy: runner.sourcePolicy ?? null,
       sourceMode: null,
       toolchain: runner.artifactKind === "wasm" ? toolchains : null,

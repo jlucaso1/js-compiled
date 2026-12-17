@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { WASMTIME, wasmToolchainMetadata, wasmtimeBytes, wasmtimeVersion, assertLinuxX64 } from "./wasm-toolchain.mjs";
+import { CLEVER_WASM, CLEVER_WASM_HOST_KIND, cleverWasmBytes, cleverWasmToolchainMetadata, cleverWasmVersion } from "./clever-wasm-toolchain.mjs";
 import { isPinnedBinaryen, js2ArtifactName, optimizerSkipped } from "./wasm-build-utils.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -17,8 +18,10 @@ function run(command, args, options = {}) {
   return result;
 }
 
-const [sourceArg, outArg] = process.argv.slice(2);
-if (!sourceArg || !outArg) fail("usage: js2wasm-build.mjs <source> <build/runner/artifact.wasm>");
+const [sourceArg, outArg, hostArg = "wasmtime"] = process.argv.slice(2);
+if (!sourceArg || !outArg) fail("usage: js2wasm-build.mjs <source> <build/runner/artifact.wasm> [wasmtime|clever-wasm]");
+if (!["wasmtime", "clever-wasm"].includes(hostArg)) fail(`unknown Wasm host: ${hostArg}`);
+const cleverHost = hostArg === "clever-wasm";
 assertLinuxX64();
 const source = path.resolve(sourceArg);
 const outPath = path.resolve(outArg);
@@ -27,7 +30,7 @@ if (relOut.startsWith("..") || path.isAbsolute(relOut) || !outPath.endsWith(".wa
   fail("refusing artifact path outside build/ or without .wasm extension");
 }
 if (!existsSync(source)) fail(`source does not exist: ${source}`);
-const hostVersion = wasmtimeVersion();
+const hostVersion = cleverHost ? cleverWasmVersion() : wasmtimeVersion();
 
 const wasmOpt = BIN("wasm-opt");
 if (!existsSync(wasmOpt)) fail("pinned Binaryen wasm-opt is missing; refusing to claim -O3 optimization");
@@ -68,18 +71,22 @@ if (!existsSync(expectedOutput)) {
 writeFileSync(outPath, readFileSync(expectedOutput));
 if (!existsSync(outPath) || readFileSync(outPath).length === 0) fail("js2wasm emitted an empty Wasm module");
 const sourceText = readFileSync(source, "utf8");
-const metadata = wasmToolchainMetadata();
+const metadata = cleverHost
+  ? { ...wasmToolchainMetadata(), cleverWasm: cleverWasmToolchainMetadata() }
+  : wasmToolchainMetadata();
 const manifest = {
   artifactKind: "wasm",
   target: "WasmGC/WASI preview1",
-  wasmtimeFlags: ["-W", "gc=y,function-references=y,tail-call=y,exceptions=y"],
-  wasmtimeCache: "disabled",
-  runtime: "pinned Wasmtime WASI host process",
+  wasmtimeFlags: cleverHost ? [] : ["-W", "gc=y,function-references=y,tail-call=y,exceptions=y"],
+  wasmtimeCache: cleverHost ? null : "disabled",
+  runtime: cleverHost ? "pinned clever-wasm WASI host process" : "pinned Wasmtime WASI host process",
   artifactPath: path.relative(ROOT, outPath),
   artifactBytes: readFileSync(outPath).length,
   artifactSha256: hash(readFileSync(outPath)),
   distributionFiles: [{ kind: "wasm-module", path: path.relative(ROOT, outPath), bytes: readFileSync(outPath).length }],
-  runtimeDependencies: [{ kind: "wasmtime-host", path: path.relative(ROOT, WASMTIME), bytes: wasmtimeBytes(), version: hostVersion }],
+  runtimeDependencies: [cleverHost
+    ? { kind: CLEVER_WASM_HOST_KIND, path: path.relative(ROOT, CLEVER_WASM), bytes: cleverWasmBytes(), version: hostVersion }
+    : { kind: "wasmtime-host", path: path.relative(ROOT, WASMTIME), bytes: wasmtimeBytes(), version: hostVersion }],
   sourceMode: "original",
   sourcePath: path.relative(ROOT, source),
   sourceSha256: hash(sourceText),
