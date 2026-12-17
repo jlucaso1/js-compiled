@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Porffor has no package.json on main, so it is vendored from git at a pinned commit.
-PORFFOR_REF="${PORFFOR_REF:-0342e06d1c893c15eb9d22c5fc2bfe2c5965c81b}"
+PORFFOR_REF="${PORFFOR_REF:-728a70c372c220cd3ec22f6e274879825e5198c5}"
 PORFFOR_COMMIT_FILE="vendor/porffor/.porffor_commit"
 CURRENT_PORFFOR=""
 
@@ -34,7 +34,7 @@ else
 fi
 
 # Static Hermes: immutable revision of the supported static_h branch.
-HERMES_REF="${HERMES_REF:-17b37301da5da4a2cd55d78f9697c46c0fd96123}"
+HERMES_REF="${HERMES_REF:-af836d79688fa66a00bc220ab439580a7ddb02d9}"
 HERMES_COMMIT_FILE="vendor/hermes/.hermes_commit"
 BUILT_COMMIT_FILE="vendor/hermes/build/.built_commit"
 
@@ -80,7 +80,7 @@ else
 fi
 
 # QuickJS-ng
-QUICKJS_REF="${QUICKJS_REF:-5271a40beffef45e2eaccc8d22969cac9a4b394c}"
+QUICKJS_REF="${QUICKJS_REF:-6ec23107805f2bec02cd06d70eceee037c6095b9}"
 QUICKJS_COMMIT_FILE="vendor/quickjs/.quickjs_commit"
 BUILT_QUICKJS_COMMIT_FILE="vendor/quickjs/build/.built_commit"
 
@@ -132,5 +132,5 @@ command -v cc >/dev/null || echo "warning: cc not found (porffor and quickjs nee
 if [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ]; then
   ./scripts/setup-wasm.sh
 else
-  echo "wasmtime 49.0.3 setup skipped: pinned bundle currently supports Linux x86_64 only"
+  echo "wasmtime 51.0.1 setup skipped: pinned bundle currently supports Linux x86_64 only"
 fi

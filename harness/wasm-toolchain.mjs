@@ -3,8 +3,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-export const WASMTIME_VERSION = "49.0.3";
-export const WASMTIME_SHA256 = "4001225413f208345b980525f31c4080e1873808b38d0ddc7918497340667fbb";
+export const WASMTIME_VERSION = "51.0.1";
+export const WASMTIME_SHA256 = "8c811009ab8a6eb455848db88de26b4f907fda6369327eb8f836e2c1c05f48f8";
 export const WASMTIME = path.join(ROOT, "vendor", "wasmtime", "wasmtime");
 
 const lock = JSON.parse(readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));

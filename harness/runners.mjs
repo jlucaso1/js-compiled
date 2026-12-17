@@ -168,14 +168,14 @@ export const RUNNERS = {
     experimental: true,
     sourcePolicy: "original",
     semanticNotes: [
-      "Type assertions perform runtime conversions",
-      "Typed boundaries validate values at runtime",
-      "Built-ins are immutable",
+      "Type errors stop the build",
+      "Values that do not match their declared type fall back to a slow path",
+      "Built-in objects can be extended, but existing members cannot be replaced",
     ],
     requires: BUN_AOT,
     version: [BUN_AOT, "--version"],
     compilerProvenance: verifyBunAotToolchain,
-    compile: (file, out) => [BUN_AOT, "build", "--compile", "--aot", "--compile-trim-runtime", "--outfile", out, file],
+    compile: (file, out) => [BUN_AOT, "compile", "--trim", "--outfile", out, file],
   },
 
   "deno-compile": {

@@ -67,7 +67,7 @@ if (process.env.FIXTURE_BUILD_FAIL) { console.error("unsupported AOT syntax"); p
   }
 }
 
-test("Bun AOT uses a separate experimental compiler with both AOT flags and original source", () => {
+test("Bun AOT uses a separate experimental compiler via bun compile --trim and original source", () => {
   const runner = RUNNERS["bun-aot"];
   assert.equal(runner.mode, "compiled");
   assert.equal(runner.tier, "extra");
@@ -76,7 +76,7 @@ test("Bun AOT uses a separate experimental compiler with both AOT flags and orig
   assert.equal(runner.sourcePolicy, "original");
   assert.equal(runner.source, undefined);
   assert.equal(CORE.includes("bun-aot"), false);
-  assert.deepEqual(runner.compile("input.ts", "out"), [BUN_AOT, "build", "--compile", "--aot", "--compile-trim-runtime", "--outfile", "out", "input.ts"]);
+  assert.deepEqual(runner.compile("input.ts", "out"), [BUN_AOT, "compile", "--trim", "--outfile", "out", "input.ts"]);
   assert.deepEqual(RUNNERS.bun.cmd("input.ts"), ["bun", "run", "input.ts"]);
   assert.deepEqual(RUNNERS["bun-compile"].compile("input.ts", "out"), ["bun", "build", "--compile", "--outfile", "out", "input.ts"]);
 });
@@ -186,7 +186,7 @@ test("Bun AOT build failures retain provenance and cannot run a partial executab
     assert.match(record.error, /unsupported AOT syntax/);
     assert.equal(record.sourceMode, "original");
     assert.equal(record.compilerProvenance.commit, commit);
-    assert.ok(record.compileCommand.includes("--aot"));
+    assert.ok(record.compileCommand.includes("--trim"));
     assert.equal(record.output, undefined);
     assert.equal(record.time, undefined);
   });
