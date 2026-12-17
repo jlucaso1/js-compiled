@@ -26,7 +26,7 @@ Extras, enabled with `--runners=all`:
 | `porffor-js` | Porffor fed the same program with type annotations stripped |
 | `shermes` | [facebook/hermes](https://github.com/facebook/hermes) (`static_h` branch) — AOT JS/TS → Hermes IR → C → native |
 | `quickjs-ng` | [quickjs-ng/quickjs](https://github.com/quickjs-ng/quickjs) — compiles JS to standalone executable bundling bytecode and engine |
-| `bun-aot` | [oven-sh/bun](https://github.com/oven-sh/bun) [Ahead-of-time compilation](https://bun.com/docs/compiler/aot), `bun compile --compile --aot --trim --explain=trim --explain=missed-optimizations`; machine code with a trimmed runtime |
+| `bun-aot` | [oven-sh/bun](https://github.com/oven-sh/bun) [Ahead-of-time compilation](https://bun.com/docs/compiler/aot), `bun compile --trim`; machine code with a trimmed runtime |
 | `bun-compile` | `bun build --compile` — bundles the code **with the engine** |
 | `deno-compile` | `deno compile` (V8) — same idea |
 | `deno-compile-quickjs` | `deno compile --engine quickjs` — smaller, experimental engine |
@@ -42,7 +42,7 @@ column against the real AOT output.
 Both Deno compile runners pass `--no-npm`: the canonical fixtures use built-ins,
 including `node:fs`, and do not import npm packages. This prevents Deno from
 embedding the harness's unrelated `node_modules` compiler toolchains in every
-executable. With Deno 2.9.7 installed, run
+executable. With Deno 2.9.9 installed, run
 `DENO_COMPILE_INTEGRATION=1 node --test harness/deno-compile.test.mjs` to check
 dependency isolation and standalone `node:fs` output for both engines.
 
@@ -120,9 +120,9 @@ machine, dates and method there.
 
 Requires Node 24+, `clang` (scriptc executable linking, Perry, Static Hermes, jz-native), a C++20 compiler (`c++` by default; set `CXX` to another compiler executable for geatsc), `cc` (Porffor, QuickJS-ng), `cmake`, `ninja`, ICU development headers and Python 3 (Static Hermes), and GNU `time` on Linux (peak RSS). jz-native also builds pinned WABT `wasm2c` sources. The Wasm compiler, WASI shim, TypeScript, and separate Binaryen versions and integrity hashes are pinned in [`package-lock.json`](package-lock.json). [`scripts/setup-wasm.sh`](scripts/setup-wasm.sh) pins the Wasmtime release and verifies its archive SHA-256 before installation. npm package version/integrity and the upstream git revision are distinct provenance; no upstream commit is inferred from the npm package. Wasmtime setup and Wasm runner execution currently require Linux x86_64. The Node/Perry comparison also runs on macOS using BSD `time -l` and a `ps` process-tree watchdog. Run `npm test` to check watchdog behavior.
 
-Perry, scriptc, and geatsc use exact releases in `package-lock.json`. Geatsc 1.0.34
-requires the pinned `@geastack/core` and `@geastack/host` packages for its built-in
-Gea plugin and declarations, including when compiling plain TypeScript. scriptc
+Perry, scriptc, and geatsc use exact releases in `package-lock.json`. Geatsc
+bundles its Gea plugin and its node-compat dependency, so compiling plain
+TypeScript needs no separately pinned GeaStack packages. scriptc
 ships a native compiler and bundled LLVM/runtime; C emission is no longer available. Geatsc's generated C++ is linked with `c++ -std=c++20 -O2 -ffp-contract=off` to preserve JavaScript's separate floating-point operation rounding; result metadata records both the geatsc and C++ compiler versions. Set `CXX` to select a different GCC- or Clang-compatible C++ compiler executable.
 
 The initial `jz-native` adapter supports the numeric `00-noop` and `10-fib` fixtures. Other benchmarks are explicitly reported as unsupported until their output bridge and host imports are validated; unsupported rows are not counted as passing. Its focused native smoke test builds standalone binaries and checks their `RESULT` values against Node in hosted CI.
@@ -144,30 +144,29 @@ PERRY_BIN=/absolute/path/to/perry node harness/run.mjs --runners=node,perry --qu
 ### Experimental Bun AOT
 
 `bun-aot` is an extra candidate, separate from stable `bun` and `bun-compile`.
-Setup uses `bunx bun-pr@1.0.42` with the exact PR commit in
+Setup uses `bunx bun-pr@1.0.42` with the exact merge commit of PR #45631 in
 [`scripts/bun-aot.json`](scripts/bun-aot.json), then checks the downloaded binary's
 SHA-256 before executing it. It requires stable Bun's `bunx` and Linux x86_64.
 The harness rejects missing or changed provenance instead of falling back to
 stable Bun. CI installs the same binary for every benchmark shard.
 
-The pinned artifact is `54c5048fbca1416685e833a0c46976c277f80ac2` from
-[Bun's Buildkite build 127754](https://buildkite.com/bun/bun/builds/127754), reporting
-`1.4.4-canary.1+54c5048fb`. This was the ready artifact selected by `bun-pr 45631`
-on October 17, 2026. The overall upstream build was canceled and the draft PR's
-head has advanced, so this is neither a stable release nor a claim of green
-upstream CI. Reproduction fails closed if the pinned artifact expires.
+The pinned artifact is `8d5672c5529049f1a9a3453d07e6cd6a1564abc7`, the merge
+commit of [Bun PR #45631](https://github.com/oven-sh/bun/pull/45631), from
+[Bun's Buildkite build 134067](https://buildkite.com/bun/bun/builds/134067), reporting
+`1.4.4-canary.1+8d5672c55`. The PR merged on October 27, 2026, but ahead-of-time
+compilation is not yet in a stable Bun release (stable 1.4.5 has no `bun compile`
+command), so this canary artifact stays pinned separately from stable Bun.
+Reproduction fails closed if the pinned artifact expires.
 
-The candidate compiles unchanged canonical TypeScript with both `--aot` and
-`--compile-trim-runtime`, without adding stricter optional deny flags. AOT gives
-types runtime meaning: typed boundaries validate values, primitive `as` casts
-convert, built-ins are immutable, `T[]` requires ordinary arrays without accessor
-elements, and
-`with` and caller-scope declarations from direct `eval` are restricted. Dynamic
-code may still use the interpreter. `--compile-trim-runtime` removes runtime
-parts; it does not make the executable runtime-free. These semantics differ from
-the stable JIT candidates, so output parity and failed builds remain part of the
-comparison. Results record the compiler commit, binary checksum, source hash,
-and compile command. No upstream performance numbers are used as suite results.
+The candidate compiles unchanged canonical TypeScript with `bun compile --trim`.
+Type errors stop the build, a value that does not match its declared type falls
+back to a slower path, built-in objects can be extended but their existing
+members cannot be replaced, and dynamic code may still use the interpreter.
+`--trim` removes the Bun APIs the program never calls; it does not make the
+executable runtime-free. These semantics differ from the stable JIT candidates,
+so output parity and failed builds remain part of the comparison. Results record
+the compiler commit, binary checksum, source hash, and compile command. No
+upstream performance numbers are used as suite results.
 
 ## Benchmarks
 

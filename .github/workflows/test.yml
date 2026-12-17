@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
       - name: Install GNU time for Linux RSS tests
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time
@@ -48,10 +48,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version: 1.4.5
       - run: npm ci
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time
       - run: ./scripts/setup-bun-aot.sh
@@ -72,10 +72,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
       - uses: denoland/setup-deno@v2
         with:
-          deno-version: v2.9.7
+          deno-version: v2.9.9
       - run: npm ci
       - name: Verify both standalone engines exclude unrelated npm dependencies
         run: DENO_COMPILE_INTEGRATION=1 node --test harness/deno-compile.test.mjs
@@ -89,7 +89,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
       - name: Install native toolchain build requirements
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends clang cmake ninja-build
       - run: npm ci
@@ -107,7 +107,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
           cache: npm
       - name: Install GNU time for RSS measurements
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time
@@ -145,7 +145,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
           cache: npm
       - name: Install GNU time for RSS measurements
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time
@@ -180,7 +180,7 @@ jobs:
           import assert from "node:assert/strict";
           import { readFileSync } from "node:fs";
           const data = JSON.parse(readFileSync("results/wasm-smoke.json", "utf8"));
-          assert.equal(data.meta.wasmtimeHostVersion.includes("49.0.3"), true);
+          assert.equal(data.meta.wasmtimeHostVersion.includes("51.0.1"), true);
           assert.equal(Object.keys(data.benches).length, 3);
           for (const [bench, entry] of Object.entries(data.benches)) {
             for (const runner of ["js2wasm", "assemblyscript"]) {
@@ -223,15 +223,15 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26.12.0
+          node-version: 26.15.1
           cache: npm
       - run: npm ci
       - name: Prepare isolated browser test tools and baseline renderer
         run: |
           npm install --prefix "$RUNNER_TEMP/report-browser-tools" --no-audit --no-fund \
-            chrome-devtools-axi@0.1.42 chrome-devtools-mcp@1.10.1
+            chrome-devtools-axi@0.1.46 chrome-devtools-mcp@1.17.0
           echo "$RUNNER_TEMP/report-browser-tools/node_modules/.bin" >> "$GITHUB_PATH"
-          echo "CHROME_DEVTOOLS_AXI_MCP_PATH=$RUNNER_TEMP/report-browser-tools/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js" >> "$GITHUB_ENV"
+          echo "CHROME_DEVTOOLS_AXI_MCP_PATH=$RUNNER_TEMP/report-browser-tools/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js" >> "$GITHUB_ENV"
           # Only compare against the original affected renderer; later main
           # pushes may have the fixed renderer as their base already.
           git show f5439e1d41a7b49e573a9996feadc97dea4c5c57:harness/report.mjs > harness/.report-baseline.mjs

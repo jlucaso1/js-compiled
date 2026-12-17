@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=49.0.3
-SHA256=4001225413f208345b980525f31c4080e1873808b38d0ddc7918497340667fbb
+VERSION=51.0.1
+SHA256=8c811009ab8a6eb455848db88de26b4f907fda6369327eb8f836e2c1c05f48f8
 ASSET="wasmtime-v${VERSION}-x86_64-linux.tar.xz"
 URL="https://github.com/bytecodealliance/wasmtime/releases/download/v${VERSION}/${ASSET}"
 DEST="vendor/wasmtime/wasmtime"

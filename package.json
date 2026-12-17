@@ -13,14 +13,12 @@
   "type": "module",
   "dependencies": {
     "@assemblyscript/wasi-shim": "0.1.0",
-    "@geastack/compiler": "1.0.34",
-    "@geastack/core": "0.1.44",
-    "@geastack/host": "0.1.18",
+    "@geastack/compiler": "1.0.101",
     "@loopdive/js2": "0.71.0",
-    "@perryts/perry": "0.5.1520",
-    "assemblyscript": "0.28.20",
+    "@perryts/perry": "0.5.1665",
+    "assemblyscript": "0.28.21",
     "binaryen": "132.0.0",
-    "scriptc": "0.3.6",
+    "scriptc": "0.6.0",
     "typescript": "7.0.2"
   },
   "overrides": {

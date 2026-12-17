@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-JZ_REF="bd7d050691409ce27590f9d4ac4ca377408bbea9"
-WABT_REF="1e9fffd80efa901b3e4708d4ba1f0df972e63518"
+JZ_REF="0c227f5bf0287d929230a2be4577a7f7a8a435f7"
+WABT_REF="4fdb5de2550cb2816fbeb2c84de5d7b55d469257"
 
 clone_at() {
   local repo="$1" dir="$2" ref="$3"
