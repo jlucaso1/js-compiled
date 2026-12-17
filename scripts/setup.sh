@@ -131,6 +131,7 @@ command -v cc >/dev/null || echo "warning: cc not found (porffor and quickjs nee
 ./scripts/setup-jz-native.sh
 if [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ]; then
   ./scripts/setup-wasm.sh
+  ./scripts/setup-clever-wasm.sh
 else
-  echo "wasmtime 51.0.1 setup skipped: pinned bundle currently supports Linux x86_64 only"
+  echo "wasmtime 51.0.1 and clever-wasm 0.1.0-preview setup skipped: pinned Wasm host bundles currently support Linux x86_64 only in the harness"
 fi

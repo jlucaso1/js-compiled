@@ -12,7 +12,7 @@ function runFixture(versionFails) {
   try {
     mkdirSync(path.join(dir, "harness"));
     mkdirSync(path.join(dir, "benches"));
-    for (const file of ["run.mjs", "exec.mjs"]) copyFileSync(path.join(import.meta.dirname, file), path.join(dir, "harness", file));
+    for (const file of ["run.mjs", "exec.mjs", "clever-wasm-toolchain.mjs"]) copyFileSync(path.join(import.meta.dirname, file), path.join(dir, "harness", file));
     writeFileSync(path.join(dir, "benches", "10-fib.ts"), 'console.log("RESULT 7");\n');
     writeFileSync(path.join(dir, "harness", "wasm-toolchain.mjs"), 'export const wasmToolchainMetadata = () => ({wasmtime: {version: "49.0.1"}}); export const wasmtimeVersion = () => "wasmtime 49.0.1";\n');
     writeFileSync(path.join(dir, "compiler.mjs"), 'console.error("adapted input compiler failed"); process.exit(2);\n');

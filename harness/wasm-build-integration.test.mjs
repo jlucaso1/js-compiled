@@ -20,7 +20,7 @@ test("js2wasm manifest compile command reproduces the emitted module", { skip: !
     for (const name of ["harness", "build", "vendor/wasmtime", "benches"]) {
       mkdirSync(path.join(dir, name), { recursive: true });
     }
-    for (const file of ["js2wasm-build.mjs", "wasm-build-utils.mjs", "wasm-toolchain.mjs"]) {
+    for (const file of ["js2wasm-build.mjs", "wasm-build-utils.mjs", "wasm-toolchain.mjs", "clever-wasm-toolchain.mjs"]) {
       copyFileSync(path.join(ROOT, "harness", file), path.join(dir, "harness", file));
     }
     copyFileSync(path.join(ROOT, "package-lock.json"), path.join(dir, "package-lock.json"));

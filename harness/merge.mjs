@@ -21,7 +21,7 @@ if (!files.length) {
 }
 
 const shards = files.map((f) => JSON.parse(readFileSync(f, "utf8"))).sort((a, b) => a.meta.startedAt.localeCompare(b.meta.startedAt));
-const compatibilityKeys = ["commit", "versions", "referenceVersion", "toolchains", "bunAot", "opts", "selectedRunners", "wasmtimeHostVersion"];
+const compatibilityKeys = ["commit", "versions", "referenceVersion", "toolchains", "bunAot", "opts", "selectedRunners", "wasmtimeHostVersion", "cleverWasmHostVersion"];
 const stableMetadata = (meta) => JSON.stringify(Object.fromEntries(compatibilityKeys.map((key) => [key, meta[key] ?? null])));
 const baselineMetadata = stableMetadata(shards[0].meta);
 for (const shard of shards.slice(1)) {
@@ -51,6 +51,7 @@ const merged = {
       selectedRunners: s.meta.selectedRunners ?? null,
       commit: s.meta.commit ?? null,
       wasmtimeHostVersion: s.meta.wasmtimeHostVersion ?? null,
+      cleverWasmHostVersion: s.meta.cleverWasmHostVersion ?? null,
     })),
   },
   benches: {},

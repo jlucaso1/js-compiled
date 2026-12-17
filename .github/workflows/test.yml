@@ -213,6 +213,58 @@ jobs:
           name: wasm-wasi-smoke
           path: results/wasm-smoke.json
 
+  clever-wasm-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.12.0
+          cache: npm
+      - name: Install GNU time and clang for the pinned clever-wasm build
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time clang
+      - run: npm ci
+      - name: Build and verify pinned clever-wasm from source
+        run: ./scripts/setup-clever-wasm.sh
+      - name: Execute the Wasm/WASI smoke fixtures with the pinned clever-wasm host
+        run: |
+          node harness/run.mjs --runners=node,js2wasm-clever,assemblyscript-clever \
+            --benches=00-noop,01-hello,10-fib --runs=2 --warmup=1 --rss-runs=2 \
+            --timeout=180 --build-timeout=300 --out=results/clever-wasm-smoke.json
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const data = JSON.parse(readFileSync("results/clever-wasm-smoke.json", "utf8"));
+          assert.equal(data.meta.cleverWasmHostVersion.includes("0.1.0-preview"), true);
+          assert.equal(data.meta.wasmtimeHostVersion, null, "clever-wasm runners must not require Wasmtime");
+          assert.equal(Object.keys(data.benches).length, 3);
+          for (const [bench, entry] of Object.entries(data.benches)) {
+            for (const runner of ["js2wasm-clever", "assemblyscript-clever"]) {
+              const result = entry.runners[runner];
+              assert.equal(result.status, "ok", `${bench}/${runner}: ${result.error}`);
+              assert.equal(result.matchesReference, true, `${bench}/${runner}: output differs from Node`);
+              assert.equal(result.hostKind, "clever-wasm-host", `${bench}/${runner}: wrong host kind`);
+              assert.ok(result.moduleBytes > 0, `${bench}/${runner}: no Wasm module size`);
+              assert.ok(result.hostBytes > 0, `${bench}/${runner}: no clever-wasm host size`);
+              assert.ok(result.maxRssKb > 0, `${bench}/${runner}: no clever-wasm RSS`);
+              assert.equal(result.time.runs, 2, `${bench}/${runner}: expected two timed host-process samples`);
+              assert.ok(result.runtimeCommand[0].endsWith("/vendor/clever-wasm/clever-wasm"));
+              assert.equal(result.runtimeCommand[1], "run");
+            }
+          }
+          const adapted = data.benches["10-fib.ts"].runners["assemblyscript-clever"];
+          assert.equal(adapted.sourceMode, "adapted");
+          assert.equal(adapted.adaptation.version, "assemblyscript-result-v1");
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: clever-wasm-smoke
+          path: results/clever-wasm-smoke.json
+
   report-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15

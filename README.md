@@ -34,6 +34,8 @@ Extras, enabled with `--runners=all`:
 | `jz-native` | [jz](https://jz.js.org/) → WebAssembly → WABT `wasm2c` → `clang -O3`, standalone native executable; source revisions pinned in `scripts/setup-jz-native.sh` |
 | `js2wasm` | [loopdive/js2](https://github.com/loopdive/js2) → WasmGC/WASI, executed by pinned Wasmtime |
 | `assemblyscript` | AssemblyScript → Wasm/WASI with its incremental runtime and WASI shim, executed by pinned Wasmtime |
+| `js2wasm-clever` | Same js2wasm WasmGC/WASI modules, executed by pinned clever-wasm |
+| `assemblyscript-clever` | Same AssemblyScript Wasm/WASI modules, executed by pinned clever-wasm |
 
 `bun-compile` and `deno-compile` (including `deno-compile-quickjs`) produce "a binary", but they are not AOT
 compilers: they embed the whole runtime. They are here to anchor the binary-size
@@ -56,7 +58,8 @@ are recorded in every result file.
 
 ```sh
 npm ci
-./scripts/setup.sh                 # vendors native tools, pinned jz/WABT, and Wasmtime
+./scripts/setup.sh                 # vendors native tools, pinned jz/WABT, Wasmtime, and clever-wasm
+./scripts/setup-clever-wasm.sh     # rebuilds the pinned clever-wasm host alone, Linux x86_64/arm64
 
 ./scripts/setup-bun-aot.sh         # optional experimental Bun AOT, Linux x86_64
 
@@ -118,7 +121,7 @@ and link to `latest.json` when a reader needs the raw numbers.
 Keep a link to the full report next to reused numbers. Readers can check the
 machine, dates and method there.
 
-Requires Node 24+, `clang` (scriptc executable linking, Perry, Static Hermes, jz-native), a C++20 compiler (`c++` by default; set `CXX` to another compiler executable for geatsc), `cc` (Porffor, QuickJS-ng), `cmake`, `ninja`, ICU development headers and Python 3 (Static Hermes), and GNU `time` on Linux (peak RSS). jz-native also builds pinned WABT `wasm2c` sources. The Wasm compiler, WASI shim, TypeScript, and separate Binaryen versions and integrity hashes are pinned in [`package-lock.json`](package-lock.json). [`scripts/setup-wasm.sh`](scripts/setup-wasm.sh) pins the Wasmtime release and verifies its archive SHA-256 before installation. npm package version/integrity and the upstream git revision are distinct provenance; no upstream commit is inferred from the npm package. Wasmtime setup and Wasm runner execution currently require Linux x86_64. The Node/Perry comparison also runs on macOS using BSD `time -l` and a `ps` process-tree watchdog. Run `npm test` to check watchdog behavior.
+Requires Node 24+, `clang` (scriptc executable linking, Perry, Static Hermes, jz-native), a C++20 compiler (`c++` by default; set `CXX` to another compiler executable for geatsc), `cc` (Porffor, QuickJS-ng), `cmake`, `ninja`, ICU development headers and Python 3 (Static Hermes), and GNU `time` on Linux (peak RSS). jz-native also builds pinned WABT `wasm2c` sources. The Wasm compiler, WASI shim, TypeScript, and separate Binaryen versions and integrity hashes are pinned in [`package-lock.json`](package-lock.json). [`scripts/setup-wasm.sh`](scripts/setup-wasm.sh) pins the Wasmtime release and verifies its archive SHA-256 before installation. [`scripts/setup-clever-wasm.sh`](scripts/setup-clever-wasm.sh) pins clever-wasm v0.1.0-preview at commit `122b0c96aeae5a098e7aeca711dace00da6bfc17` and CleverLang 0.3.0 by archive SHA-256, builds the CLI from source with clang, and records the built binary SHA-256 in `vendor/clever-wasm/provenance.json`. The harness verifies that record before executing the host and never falls back to Wasmtime or a PATH binary. npm package version/integrity and the upstream git revision are distinct provenance; no upstream commit is inferred from the npm package. Wasmtime setup, clever-wasm setup from `setup.sh`, and Wasm runner execution currently require Linux x86_64. The clever-wasm setup script alone also builds on Linux arm64. The Node/Perry comparison also runs on macOS using BSD `time -l` and a `ps` process-tree watchdog. Run `npm test` to check watchdog behavior.
 
 Perry, scriptc, and geatsc use exact releases in `package-lock.json`. Geatsc
 bundles its Gea plugin and its node-compat dependency, so compiling plain
@@ -129,7 +132,9 @@ The initial `jz-native` adapter supports the numeric `00-noop` and `10-fib` fixt
 
 `js2wasm` compiles the canonical fixture directly for WASI and runs the module in Wasmtime with WasmGC features enabled. AssemblyScript compiles `10-fib.ts` through a restricted AST-generated output adaptation, guarded by a numeric type check and a runtime safe-integer assertion. The adaptation accepts a leading U+FEFF BOM and preserves it, Unicode text, and LF/CRLF line endings outside the replaced final output statement. It attempts all other `.ts` fixtures directly. The canonical files in `benches/` are never rewritten. Successful Wasm builds record whether their input was `original` or `adapted`, with source hashes and, for adapted input, generated hashes and adapter rules. Unavailable runners record no input provenance; build failures retain the original source hash, and rejected adaptations are labeled separately. Unsupported adaptation is a distinct status, not a passing compile.
 
-Wasm timing and RSS cover the actual `wasmtime run` process, including cold module validation and host compilation. A `.wasm` file is not a self-contained ELF executable: reports show the module and pinned Wasmtime host sizes separately, and do not treat module size as the whole runtime distribution. Reports separate original and adapted passing coverage; adapted results do not count as direct TypeScript coverage.
+Wasm timing and RSS cover the actual host process for each runner, including cold module validation and host compilation. A `.wasm` file is not a self-contained ELF executable: reports show the module and pinned host sizes separately, and do not treat module size as the whole runtime distribution. Reports separate original and adapted passing coverage; adapted results do not count as direct TypeScript coverage.
+
+The clever-wasm runners execute the same artifacts as the Wasmtime runners. Timing and RSS measure the `clever-wasm run` process. The clever-wasm CLI does not accept Wasmtime `-W` or `-C` flags and has no `--version` output, so the harness passes no feature or cache flags and verifies the pinned build through its provenance record and `--help` arch line. Verification on Linux arm64 showed AssemblyScript modules running under the clever-wasm JIT with the correct `RESULT` values. The js2wasm WasmGC modules also produced the correct results, but the JIT declined them and the CLI ran them in its interpreter. Their timings therefore measure interpreter execution, not JIT compilation. Hosted CI runs the same three smoke fixtures on Linux x86_64 for both clever-wasm runners.
 
 Hosted CI runs [`harness/wasm-deployment-smoke.mjs`](harness/wasm-deployment-smoke.mjs) to compare copied modules' stdout and exit status with Node in an isolated filesystem. It also checks that build-tree module paths are inaccessible. Deployment requires the pinned Wasmtime executable and its OS libraries, but no JS/TS sources, compiler, `node_modules`, or build-tree loader.
 
@@ -254,6 +259,7 @@ harness/merge.mjs                 merges compatible CI shards into one result fi
 harness/report.mjs                result JSON -> REPORT.md + site/index.html + site/embed.html
 scripts/setup.sh                  toolchain setup, see Usage
 scripts/setup-wasm.sh             checksum-verifies the pinned Wasmtime host
+scripts/setup-clever-wasm.sh      builds and verifies the pinned clever-wasm host
 ```
 
 ## License

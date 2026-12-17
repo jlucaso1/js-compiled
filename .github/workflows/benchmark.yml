@@ -78,16 +78,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: vendor/
-          key: vendor-${{ runner.os }}-${{ needs.plan.outputs.os_image }}-${{ needs.plan.outputs.hermes_ref }}-${{ needs.plan.outputs.porffor_ref }}-${{ needs.plan.outputs.quickjs_ref }}-aot-${{ inputs.runners == '' || inputs.runners == 'all' || contains(format(',{0},', inputs.runners), ',bun-aot,') }}-${{ hashFiles('scripts/setup.sh', 'scripts/setup-jz-native.sh', 'scripts/setup-wasm.sh', 'scripts/setup-bun-aot.sh', 'scripts/bun-aot.json') }}
+          key: vendor-${{ runner.os }}-${{ needs.plan.outputs.os_image }}-${{ needs.plan.outputs.hermes_ref }}-${{ needs.plan.outputs.porffor_ref }}-${{ needs.plan.outputs.quickjs_ref }}-aot-${{ inputs.runners == '' || inputs.runners == 'all' || contains(format(',{0},', inputs.runners), ',bun-aot,') }}-${{ hashFiles('scripts/setup.sh', 'scripts/setup-jz-native.sh', 'scripts/setup-wasm.sh', 'scripts/setup-clever-wasm.sh', 'scripts/setup-bun-aot.sh', 'scripts/bun-aot.json') }}
           restore-keys: |
             vendor-${{ runner.os }}-${{ needs.plan.outputs.os_image }}-${{ needs.plan.outputs.hermes_ref }}-
 
       - name: Install build tools
-        if: steps.cache-vendor.outputs.cache-hit != 'true' || hashFiles('vendor/hermes/build/bin/shermes') == '' || hashFiles('vendor/quickjs/build/qjs') == '' || hashFiles('vendor/wabt/build/wasm2c') == '' || hashFiles('vendor/jz/node_modules/watr/package.json') == '' || hashFiles('vendor/wasmtime/wasmtime') == '' || hashFiles('vendor/wasmtime/.archive_sha256') == ''
+        if: steps.cache-vendor.outputs.cache-hit != 'true' || hashFiles('vendor/hermes/build/bin/shermes') == '' || hashFiles('vendor/quickjs/build/qjs') == '' || hashFiles('vendor/wabt/build/wasm2c') == '' || hashFiles('vendor/jz/node_modules/watr/package.json') == '' || hashFiles('vendor/wasmtime/wasmtime') == '' || hashFiles('vendor/wasmtime/.archive_sha256') == '' || hashFiles('vendor/clever-wasm/clever-wasm') == '' || hashFiles('vendor/clever-wasm/provenance.json') == ''
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends time clang g++ cmake ninja-build libicu-dev
 
       - name: Setup vendored toolchains
-        if: steps.cache-vendor.outputs.cache-hit != 'true' || hashFiles('vendor/hermes/build/bin/shermes') == '' || hashFiles('vendor/quickjs/build/qjs') == '' || hashFiles('vendor/wabt/build/wasm2c') == '' || hashFiles('vendor/jz/node_modules/watr/package.json') == '' || hashFiles('vendor/wasmtime/wasmtime') == '' || hashFiles('vendor/wasmtime/.archive_sha256') == ''
+        if: steps.cache-vendor.outputs.cache-hit != 'true' || hashFiles('vendor/hermes/build/bin/shermes') == '' || hashFiles('vendor/quickjs/build/qjs') == '' || hashFiles('vendor/wabt/build/wasm2c') == '' || hashFiles('vendor/jz/node_modules/watr/package.json') == '' || hashFiles('vendor/wasmtime/wasmtime') == '' || hashFiles('vendor/wasmtime/.archive_sha256') == '' || hashFiles('vendor/clever-wasm/clever-wasm') == '' || hashFiles('vendor/clever-wasm/provenance.json') == ''
         run: |
           npm ci
           ./scripts/setup.sh
@@ -175,6 +175,8 @@ jobs:
           vendor/wabt/build/wasm2c --version
           node harness/wasm-version.mjs js2wasm
           node harness/wasm-version.mjs assemblyscript
+          node harness/wasm-version.mjs js2wasm-clever
+          node harness/wasm-version.mjs assemblyscript-clever
           node harness/run.mjs --list
 
       - name: Record verified experimental Bun AOT provenance

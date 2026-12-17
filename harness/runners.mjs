@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { WASMTIME, makeWasmtimeCommand, wasmtimeBytes, wasmtimeVersion } from "./wasm-toolchain.mjs";
+import { CLEVER_WASM, CLEVER_WASM_HOST_KIND, cleverWasmBytes, cleverWasmVersion, makeCleverWasmCommand } from "./clever-wasm-toolchain.mjs";
 import { BUN_AOT, verifyBunAotToolchain } from "./bun-aot-toolchain.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
@@ -107,6 +108,41 @@ export const RUNNERS = {
     runArtifact: (file) => makeWasmtimeCommand(file, "assemblyscript"),
     hostBytes: wasmtimeBytes,
     hostExecutable: WASMTIME,
+  },
+
+  "js2wasm-clever": {
+    label: "js2wasm → WasmGC/WASI + clever-wasm",
+    tier: "extra",
+    mode: "compiled",
+    artifactKind: "wasm",
+    artifactExtension: ".wasm",
+    unsupportedBuildMarker: "UNSUPPORTED:",
+    requires: BIN("js2wasm"),
+    sourcePolicy: "original",
+    version: [process.execPath, path.join(ROOT, "harness", "wasm-version.mjs"), "js2wasm-clever"],
+    compile: (file, out) => [process.execPath, path.join(ROOT, "harness", "js2wasm-build.mjs"), file, out, "clever-wasm"],
+    runArtifact: (file) => makeCleverWasmCommand(file),
+    hostBytes: cleverWasmBytes,
+    hostExecutable: CLEVER_WASM,
+    hostKind: CLEVER_WASM_HOST_KIND,
+  },
+
+  "assemblyscript-clever": {
+    label: "AssemblyScript → WASI + clever-wasm",
+    tier: "extra",
+    mode: "compiled",
+    artifactKind: "wasm",
+    artifactExtension: ".wasm",
+    unsupportedBuildMarker: "UNSUPPORTED:",
+    requires: path.join(ROOT, "node_modules", "assemblyscript", "package.json"),
+    sourcePolicy: "original-or-restricted-adaptation",
+    version: [process.execPath, path.join(ROOT, "harness", "wasm-version.mjs"), "assemblyscript-clever"],
+    supports: (bench) => bench.endsWith(".ts") ? null : "AssemblyScript runner accepts the canonical TypeScript fixtures only",
+    compile: (file, out) => [process.execPath, path.join(ROOT, "harness", "assemblyscript-build.mjs"), file, out, "clever-wasm"],
+    runArtifact: (file) => makeCleverWasmCommand(file),
+    hostBytes: cleverWasmBytes,
+    hostExecutable: CLEVER_WASM,
+    hostKind: CLEVER_WASM_HOST_KIND,
   },
 
   "jz-native": {
@@ -221,12 +257,18 @@ export function missingDependency(name) {
   }
   if (r.requires && !existsSync(r.requires)) return r.requires;
   if (name === "geatsc" && !commandExists(CXX)) return `${CXX} (C++20 compiler; set CXX)`;
-  if (name === "js2wasm" || name === "assemblyscript") {
-    if (process.platform !== "linux" || process.arch !== "x64") return "pinned Wasmtime bundle is available only for Linux x86_64";
-    if (!existsSync(WASMTIME)) return `${WASMTIME} (run scripts/setup-wasm.sh)`;
-    try { wasmtimeVersion(); } catch (error) { return `unverified pinned Wasmtime: ${error.message}`; }
-    if (name === "js2wasm" && !existsSync(BIN("wasm-opt"))) return `${BIN("wasm-opt")} (pinned Binaryen required for -O3)`;
-    if (name === "assemblyscript" && !existsSync(path.join(ROOT, "node_modules", "@assemblyscript", "wasi-shim", "assembly"))) {
+  if (["js2wasm", "assemblyscript", "js2wasm-clever", "assemblyscript-clever"].includes(name)) {
+    const base = name.replace(/-clever$/, "");
+    if (process.platform !== "linux" || process.arch !== "x64") return "pinned Wasm host bundles are available only for Linux x86_64";
+    if (name.endsWith("-clever")) {
+      if (!existsSync(CLEVER_WASM)) return `${CLEVER_WASM} (run scripts/setup-clever-wasm.sh)`;
+      try { cleverWasmVersion(); } catch (error) { return `unverified pinned clever-wasm: ${error.message}`; }
+    } else {
+      if (!existsSync(WASMTIME)) return `${WASMTIME} (run scripts/setup-wasm.sh)`;
+      try { wasmtimeVersion(); } catch (error) { return `unverified pinned Wasmtime: ${error.message}`; }
+    }
+    if (base === "js2wasm" && !existsSync(BIN("wasm-opt"))) return `${BIN("wasm-opt")} (pinned Binaryen required for -O3)`;
+    if (base === "assemblyscript" && !existsSync(path.join(ROOT, "node_modules", "@assemblyscript", "wasi-shim", "assembly"))) {
       return "@assemblyscript/wasi-shim (run npm ci)";
     }
   }

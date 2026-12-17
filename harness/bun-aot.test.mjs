@@ -17,7 +17,7 @@ function fixture(run) {
   const dir = mkdtempSync(path.join(tmpdir(), "bun-aot-test-"));
   try {
     for (const subdir of ["harness", "benches", "scripts", "vendor/bun-aot", "bin"]) mkdirSync(path.join(dir, subdir), { recursive: true });
-    for (const file of ["run.mjs", "exec.mjs", "runners.mjs", "wasm-toolchain.mjs", "bun-aot-toolchain.mjs"]) {
+    for (const file of ["run.mjs", "exec.mjs", "runners.mjs", "wasm-toolchain.mjs", "bun-aot-toolchain.mjs", "clever-wasm-toolchain.mjs"]) {
       copyFileSync(path.join(ROOT, "harness", file), path.join(dir, "harness", file));
     }
     copyFileSync(path.join(ROOT, "package-lock.json"), path.join(dir, "package-lock.json"));
