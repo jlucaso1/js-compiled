@@ -8,6 +8,9 @@ import { TSN_BIN, verifyTsnToolchain } from "./tsn-toolchain.mjs";
 export const ROOT = path.resolve(import.meta.dirname, "..");
 const BIN = (n) => path.join(ROOT, "node_modules", ".bin", n);
 const PORFFOR = path.join(ROOT, "vendor", "porffor", "runtime", "index.js");
+// Upstream's runtime entry uses text import attributes, which Node only
+// accepts behind --experimental-import-text (see its shebang).
+const PORFFOR_NODE = ["node", "--experimental-import-text", "--disable-warning=ExperimentalWarning"];
 const SHERMES = path.join(ROOT, "vendor", "hermes", "build", "bin", "shermes");
 const PERRY = process.env.PERRY_BIN || BIN("perry");
 const CXX = process.env.CXX || "c++";
@@ -66,8 +69,8 @@ export const RUNNERS = {
     tier: "core",
     mode: "compiled",
     requires: PORFFOR,
-    version: ["node", PORFFOR, "--version"],
-    compile: (file, out) => ["node", PORFFOR, "native", "--module", "-t", file, "-o", out],
+    version: [...PORFFOR_NODE, PORFFOR, "--version"],
+    compile: (file, out) => [...PORFFOR_NODE, PORFFOR, "native", "--module", "-t", file, "-o", out],
   },
 
   perry: {
@@ -166,8 +169,8 @@ export const RUNNERS = {
     mode: "compiled",
     source: "stripped-js",
     requires: PORFFOR,
-    version: ["node", PORFFOR, "--version"],
-    compile: (file, out) => ["node", PORFFOR, "native", "--module", file, "-o", out],
+    version: [...PORFFOR_NODE, PORFFOR, "--version"],
+    compile: (file, out) => [...PORFFOR_NODE, PORFFOR, "native", "--module", file, "-o", out],
   },
 
   shermes: {
