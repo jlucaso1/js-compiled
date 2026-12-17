@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -13,7 +13,9 @@ const commit = "0123456789abcdef0123456789abcdef01234567";
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 function fixture(run) {
-  const dir = mkdtempSync(path.join(tmpdir(), "tsn-test-"));
+  // Node resolves symlinks in module paths (e.g. /var -> /private/var on
+  // macOS), so the copied harness reports realpathed absolute paths.
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), "tsn-test-")));
   try {
     for (const subdir of ["harness", "benches", "scripts", "vendor/tsn/bin", "bin"]) mkdirSync(path.join(dir, subdir), { recursive: true });
     for (const file of ["run.mjs", "exec.mjs", "runners.mjs", "wasm-toolchain.mjs", "bun-aot-toolchain.mjs", "tsn-toolchain.mjs", "tsn-build.mjs"]) {
