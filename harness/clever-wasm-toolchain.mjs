@@ -11,6 +11,12 @@ export const CLEVERLANG_ARCHIVE_SHA256 = {
   x64: "6d893d63ff084882714215c791c977895a7525a8bdf8a16814d6be67a6e72fdf",
   arm64: "7c08d6361016fb3aacb4b63df365b3cc4985f299a29d5879ec6d82bd35332649",
 };
+// The cached vendor bundle must be identical on every CI runner, so the
+// x64 build uses a portable baseline instead of upstream's -march=native.
+export const CLEVER_WASM_CPU_FLAGS = {
+  x64: "-march=x86-64-v3",
+  arm64: "-mcpu=native",
+};
 export const CLEVER_WASM = path.join(ROOT, "vendor", "clever-wasm", "clever-wasm");
 export const CLEVER_WASM_HOST_KIND = "clever-wasm-host";
 
@@ -48,6 +54,7 @@ export function verifyCleverWasmToolchain(root = ROOT) {
     cleverlangArchiveSha256: archiveSha256,
     platform: "linux",
     arch: process.arch,
+    cpuFlags: CLEVER_WASM_CPU_FLAGS[process.arch],
   };
   for (const [key, value] of Object.entries(expected)) {
     if (provenance[key] !== value) {

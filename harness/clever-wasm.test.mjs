@@ -8,6 +8,7 @@ import test from "node:test";
 import {
   CLEVER_WASM,
   CLEVER_WASM_COMMIT,
+  CLEVER_WASM_CPU_FLAGS,
   CLEVER_WASM_HOST_KIND,
   CLEVER_WASM_VERSION,
   CLEVERLANG_ARCHIVE_SHA256,
@@ -42,6 +43,7 @@ process.exit(2);
     cleverlangArchiveSha256: CLEVERLANG_ARCHIVE_SHA256[process.arch],
     platform: "linux",
     arch: process.arch,
+    cpuFlags: CLEVER_WASM_CPU_FLAGS[process.arch],
     binarySha256: sha256(readFileSync(binary)),
   };
   const writeProvenance = () => writeFileSync(path.join(dir, "vendor/clever-wasm/provenance.json"), JSON.stringify(provenance, null, 2) + "\n");

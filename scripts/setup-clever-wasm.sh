@@ -20,12 +20,18 @@ case "$(uname -s)/$(uname -m)" in
     ARCH_NAME=x86_64
     CLEVER_SHA256=6d893d63ff084882714215c791c977895a7525a8bdf8a16814d6be67a6e72fdf
     ASSET="clever-${CLEVERLANG_VERSION}-linux-x86_64.tar.gz"
+    # The vendor bundle is built once and reused on heterogeneous CI
+    # runners. Upstream defaults to -march=native, which SIGILLs when a
+    # shard CPU is older than the build CPU. A portable baseline keeps the
+    # measured binary identical on every runner.
+    CPU_FLAGS="-march=x86-64-v3"
     ;;
   Linux/aarch64|Linux/arm64)
     ARCH=arm64
     ARCH_NAME=arm64
     CLEVER_SHA256=7c08d6361016fb3aacb4b63df365b3cc4985f299a29d5879ec6d82bd35332649
     ASSET="clever-${CLEVERLANG_VERSION}-linux-arm64.tar.gz"
+    CPU_FLAGS="-mcpu=native"
     ;;
   *)
     echo "error: pinned clever-wasm ${VERSION} setup supports Linux x86_64/arm64 only" >&2
@@ -33,10 +39,12 @@ case "$(uname -s)/$(uname -m)" in
     ;;
 esac
 
+export CPU_FLAGS
 if [ -x "$DEST" ] && [ -f "$PROVENANCE" ] && \
    grep -Fq "\"cleverWasmCommit\": \"$COMMIT\"" "$PROVENANCE" && \
    grep -Fq "\"cleverlangArchiveSha256\": \"$CLEVER_SHA256\"" "$PROVENANCE" && \
-   grep -Fq "\"arch\": \"$ARCH\"" "$PROVENANCE"; then
+   grep -Fq "\"arch\": \"$ARCH\"" "$PROVENANCE" && \
+   grep -Fq "\"cpuFlags\": \"$CPU_FLAGS\"" "$PROVENANCE"; then
   RECORDED_SHA256="$(sed -n 's/.*"binarySha256": "\([a-f0-9]*\)".*/\1/p' "$PROVENANCE")"
   if [ -n "$RECORDED_SHA256" ] && echo "${RECORDED_SHA256}  $DEST" | sha256sum --check --status && \
      "$DEST" --help 2>/dev/null | grep -Fq "clever-wasm (${ARCH_NAME})"; then
@@ -98,6 +106,7 @@ cat > "$PROVENANCE" <<EOF
   "cleverlangArchiveSha256": "${CLEVER_SHA256}",
   "platform": "linux",
   "arch": "${ARCH}",
+  "cpuFlags": "${CPU_FLAGS}",
   "binarySha256": "${BINARY_SHA256}"
 }
 EOF
