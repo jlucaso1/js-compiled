@@ -32,10 +32,14 @@ catch (error) { fail(error.message); }
 
 let wasm;
 try {
-  const { compile } = await import(pathToFileURL(path.join(jzDir, "index.js")).href);
-  // Keep module initialization in the measured executable. Snapshotting it
-  // would move the top-level benchmark computation into compile time.
-  wasm = compile(adapted, { host: "native", optimize: { level: "speed", snapshotInit: false } });
+  // The public entry rejects host: "native" (now the internal wasm2c-lane
+  // profile), so drive the pinned vendor's internal compiler entry, which
+  // still accepts it. Keep module initialization in the measured executable.
+  // Snapshotting it would move the top-level benchmark computation into
+  // compile time.
+  const { compileInternal } = await import(pathToFileURL(path.join(jzDir, "src", "compiler.js")).href);
+  const { default: jzify } = await import(pathToFileURL(path.join(jzDir, "jzify", "index.js")).href);
+  wasm = compileInternal(adapted, { host: "native", optimize: { level: "speed", snapshotInit: false } }, jzify);
 } catch (error) {
   fail(`jz compile failed: ${error?.message ?? error}`);
 }
