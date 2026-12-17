@@ -96,6 +96,18 @@ try {
       axi("screenshot", path.join(output, `after-expanded-${width}.png`));
       evaluate(() => { document.querySelectorAll("details").forEach((detail) => { detail.open = false; }); return true; });
     }
+    if (name === "after") {
+      const embed = path.join(output, "embed.html");
+      axi("open", `${pathToFileURL(embed).href}?bench=10-fib&metric=time&runner=node`);
+      const filtered = evaluate(() => ({
+        visibleSections: [...document.querySelectorAll("section")].filter((s) => getComputedStyle(s).display !== "none").map((s) => s.id),
+        timeHeaders: [...document.querySelectorAll("#metric-time thead th")].filter((h) => getComputedStyle(h).display !== "none").map((h) => h.textContent),
+        timeRows: [...document.querySelectorAll("#metric-time tbody tr[data-bench]")].filter((r) => getComputedStyle(r).display !== "none").map((r) => r.dataset.bench),
+      }));
+      assert.deepEqual(filtered.visibleSections, ["run", "metric-time"]);
+      assert.deepEqual(filtered.timeHeaders, ["bench", "node"]);
+      assert.deepEqual(filtered.timeRows, ["10-fib"]);
+    }
   }
   console.log("Report browser smoke passed: full provenance, keyboard disclosure and responsive overflow.");
 } finally {

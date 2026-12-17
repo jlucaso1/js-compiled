@@ -67,13 +67,56 @@ node harness/run.mjs --benches=10-fib --runs=10
 node harness/run.mjs --quick       # 1 run, no warmup
 node harness/run.mjs --runners=node,perry --quick  # test the pinned Perry release
 
-node harness/report.mjs            # results/latest.json -> REPORT.md + site/index.html
+node harness/report.mjs            # results/latest.json -> REPORT.md + site/index.html + site/embed.html
 ```
 
 The HTML report shows compact version and hash labels. Expand their disclosure
 controls (click, or focus and press Enter) to read full provenance. Wide metric
 tables scroll within their sections rather than widening the page. Full toolchain
 commit metadata remains available in the result JSON and generated Markdown.
+
+## Embedding in other websites
+
+Hosted results live only at https://jlucaso1.github.io/js-compiled/ on GitHub Pages.
+Other websites can reuse them in three ways.
+
+Embed a compact copy of the report in an iframe. The embed page has smaller
+padding and links back to the full report.
+
+```html
+<iframe src="https://jlucaso1.github.io/js-compiled/embed.html" title="JavaScript/TypeScript compiler benchmark results" width="100%" height="720" loading="lazy" style="border:0"></iframe>
+```
+
+Scope the embed with query parameters. Names are comma separated.
+
+- `bench=10-fib` shows only the named benches. Use the file names in `benches/`
+  without the `.ts` ending.
+- `metric=time,memory` shows only those metric sections. Keys are `time`,
+  `memory`, `binary`, `module`, `host` and `build`. The run info stays visible.
+- `runner=node,perry` shows only those runner columns.
+
+For example, `https://jlucaso1.github.io/js-compiled/embed.html?bench=10-fib&metric=time&runner=node,perry`
+shows execution time for one bench with two runners.
+
+Sections also have ids for deep links, such as `#coverage` and `#metric-time`,
+on both pages.
+
+Read the data files directly if a site renders its own tables.
+
+- `https://jlucaso1.github.io/js-compiled/latest.json` holds the merged result JSON.
+- `https://jlucaso1.github.io/js-compiled/REPORT.md` holds the same results as
+  Markdown tables.
+
+GitHub Pages sends `Access-Control-Allow-Origin: *` for these files, so browser
+code on other origins can fetch the JSON. The publish workflow in
+[`.github/workflows/benchmark.yml`](.github/workflows/benchmark.yml) regenerates
+all files from the CI shards and replaces them on each run on `main`.
+
+GitHub READMEs strip iframes. Link to the full report or the embed page instead,
+and link to `latest.json` when a reader needs the raw numbers.
+
+Keep a link to the full report next to reused numbers. Readers can check the
+machine, dates and method there.
 
 Requires Node 24+, `clang` (scriptc executable linking, Perry, Static Hermes, jz-native), a C++20 compiler (`c++` by default; set `CXX` to another compiler executable for geatsc), `cc` (Porffor, QuickJS-ng), `cmake`, `ninja`, ICU development headers and Python 3 (Static Hermes), and GNU `time` on Linux (peak RSS). jz-native also builds pinned WABT `wasm2c` sources. The Wasm compiler, WASI shim, TypeScript, and separate Binaryen versions and integrity hashes are pinned in [`package-lock.json`](package-lock.json). [`scripts/setup-wasm.sh`](scripts/setup-wasm.sh) pins the Wasmtime release and verifies its archive SHA-256 before installation. npm package version/integrity and the upstream git revision are distinct provenance; no upstream commit is inferred from the npm package. Wasmtime setup and Wasm runner execution currently require Linux x86_64. The Node/Perry comparison also runs on macOS using BSD `time -l` and a `ps` process-tree watchdog. Run `npm test` to check watchdog behavior.
 
@@ -209,7 +252,7 @@ harness/exec.mjs                  timing and RSS measurement
 harness/run.mjs                   orchestration, writes the result JSON
 harness/assemblyscript-source.mjs restricted AST-based output adaptation
 harness/merge.mjs                 merges compatible CI shards into one result file
-harness/report.mjs                result JSON -> REPORT.md + site/index.html
+harness/report.mjs                result JSON -> REPORT.md + site/index.html + site/embed.html
 scripts/setup.sh                  toolchain setup, see Usage
 scripts/setup-wasm.sh             checksum-verifies the pinned Wasmtime host
 ```
