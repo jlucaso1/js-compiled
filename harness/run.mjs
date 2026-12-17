@@ -312,6 +312,7 @@ const results = {
     referenceVersion,
     toolchains,
     bunAot: compilerProvenance["bun-aot"] ?? null,
+    tsn: compilerProvenance["tsn"] ?? null,
     wasmtimeHostVersion: pinnedWasmtimeVersion,
     cleverWasmHostVersion: pinnedCleverWasmVersion,
     selectedRunners: opts.runners,

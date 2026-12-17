@@ -1,0 +1,446 @@
+TAP version 13
+# Subtest: Bun AOT uses a separate experimental compiler via bun compile --trim and original source
+ok 1 - Bun AOT uses a separate experimental compiler via bun compile --trim and original source
+  ---
+  duration_ms: 2.267821
+  type: 'test'
+  ...
+# Subtest: Bun AOT verifies pinned bytes, installed provenance and actual compiler revision
+ok 2 - Bun AOT verifies pinned bytes, installed provenance and actual compiler revision # SKIP
+  ---
+  duration_ms: 0.327643
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed commit before executing the binary
+ok 3 - Bun AOT refuses mismatched installed commit before executing the binary # SKIP
+  ---
+  duration_ms: 0.109681
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed binarySha256 before executing the binary
+ok 4 - Bun AOT refuses mismatched installed binarySha256 before executing the binary # SKIP
+  ---
+  duration_ms: 0.096321
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed artifactUrl before executing the binary
+ok 5 - Bun AOT refuses mismatched installed artifactUrl before executing the binary # SKIP
+  ---
+  duration_ms: 0.124561
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed bunPrVersion before executing the binary
+ok 6 - Bun AOT refuses mismatched installed bunPrVersion before executing the binary # SKIP
+  ---
+  duration_ms: 0.119081
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed platform before executing the binary
+ok 7 - Bun AOT refuses mismatched installed platform before executing the binary # SKIP
+  ---
+  duration_ms: 0.101961
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed arch before executing the binary
+ok 8 - Bun AOT refuses mismatched installed arch before executing the binary # SKIP
+  ---
+  duration_ms: 0.104521
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed buildUrl before executing the binary
+ok 9 - Bun AOT refuses mismatched installed buildUrl before executing the binary # SKIP
+  ---
+  duration_ms: 0.738727
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses mismatched installed pr before executing the binary
+ok 10 - Bun AOT refuses mismatched installed pr before executing the binary # SKIP
+  ---
+  duration_ms: 0.893008
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses changed bytes before any version query
+ok 11 - Bun AOT refuses changed bytes before any version query # SKIP
+  ---
+  duration_ms: 0.321923
+  type: 'test'
+  ...
+# Subtest: Bun AOT refuses an unvetted pin before executing the binary
+ok 12 - Bun AOT refuses an unvetted pin before executing the binary # SKIP
+  ---
+  duration_ms: 0.0876
+  type: 'test'
+  ...
+# Subtest: Bun AOT records unavailable when actual compiler output fails verification: FIXTURE_REVISION
+ok 13 - Bun AOT records unavailable when actual compiler output fails verification: FIXTURE_REVISION # SKIP
+  ---
+  duration_ms: 0.06968
+  type: 'test'
+  ...
+# Subtest: Bun AOT records unavailable when actual compiler output fails verification: FIXTURE_VERSION
+ok 14 - Bun AOT records unavailable when actual compiler output fails verification: FIXTURE_VERSION # SKIP
+  ---
+  duration_ms: 0.06296
+  type: 'test'
+  ...
+# Subtest: Bun AOT records unavailable instead of falling back to stable Bun
+ok 15 - Bun AOT records unavailable instead of falling back to stable Bun # SKIP
+  ---
+  duration_ms: 0.061361
+  type: 'test'
+  ...
+# Subtest: Bun AOT records exact canonical input, compile command and full verified provenance
+ok 16 - Bun AOT records exact canonical input, compile command and full verified provenance # SKIP
+  ---
+  duration_ms: 0.059281
+  type: 'test'
+  ...
+# Subtest: Bun AOT build failures retain provenance and cannot run a partial executable
+ok 17 - Bun AOT build failures retain provenance and cannot run a partial executable # SKIP
+  ---
+  duration_ms: 0.05896
+  type: 'test'
+  ...
+# Subtest: Bun AOT output differences remain mismatches against the Node oracle
+ok 18 - Bun AOT output differences remain mismatches against the Node oracle # SKIP
+  ---
+  duration_ms: 0.05812
+  type: 'test'
+  ...
+# Subtest: Bun AOT rechecks compiler bytes before building and clears unattempted input claims
+ok 19 - Bun AOT rechecks compiler bytes before building and clears unattempted input claims # SKIP
+  ---
+  duration_ms: 0.060281
+  type: 'test'
+  ...
+# Subtest: Bun AOT rejects a successful compiler exit that emitted no executable
+ok 20 - Bun AOT rejects a successful compiler exit that emitted no executable # SKIP
+  ---
+  duration_ms: 0.131561
+  type: 'test'
+  ...
+# Subtest: benchmark workflow gates AOT setup and verifies bundled bytes before version reporting
+ok 21 - benchmark workflow gates AOT setup and verifies bundled bytes before version reporting
+  ---
+  duration_ms: 0.525685
+  type: 'test'
+  ...
+# Subtest: clever-wasm runners reuse the Wasm compilers with the clever host
+ok 22 - clever-wasm runners reuse the Wasm compilers with the clever host
+  ---
+  duration_ms: 4.140359
+  type: 'test'
+  ...
+# Subtest: clever-wasm pins are well formed and match the setup script
+ok 23 - clever-wasm pins are well formed and match the setup script
+  ---
+  duration_ms: 0.556325
+  type: 'test'
+  ...
+# Subtest: clever-wasm command uses run subcommand without Wasmtime flags
+ok 24 - clever-wasm command uses run subcommand without Wasmtime flags
+  ---
+  duration_ms: 0.194442
+  type: 'test'
+  ...
+# Subtest: clever-wasm verification accepts matching provenance and binary
+ok 25 - clever-wasm verification accepts matching provenance and binary
+  ---
+  duration_ms: 51.98677
+  type: 'test'
+  ...
+# Subtest: clever-wasm verification refuses tampered bytes before executing --help
+ok 26 - clever-wasm verification refuses tampered bytes before executing --help
+  ---
+  duration_ms: 3.016708
+  type: 'test'
+  ...
+# Subtest: clever-wasm verification refuses mismatched provenance before executing
+ok 27 - clever-wasm verification refuses mismatched provenance before executing
+  ---
+  duration_ms: 1.631375
+  type: 'test'
+  ...
+# Subtest: harness records a clever-wasm host manifest without invoking Wasmtime
+ok 28 - harness records a clever-wasm host manifest without invoking Wasmtime
+  ---
+  duration_ms: 633.782487
+  type: 'test'
+  ...
+# Subtest: merge preserves per-shard toolchain/options metadata
+ok 29 - merge preserves per-shard toolchain/options metadata
+  ---
+  duration_ms: 68.892729
+  type: 'test'
+  ...
+# Subtest: merge rejects different hidden Node oracle versions
+ok 30 - merge rejects different hidden Node oracle versions
+  ---
+  duration_ms: 73.192649
+  type: 'test'
+  ...
+# Subtest: merge rejects shards with different pinned runner versions
+ok 31 - merge rejects shards with different pinned runner versions
+  ---
+  duration_ms: 94.020525
+  type: 'test'
+  ...
+# Subtest: merge rejects Bun AOT shards with different compiler commit
+ok 32 - merge rejects Bun AOT shards with different compiler commit
+  ---
+  duration_ms: 82.027812
+  type: 'test'
+  ...
+# Subtest: merge rejects Bun AOT shards with different compiler binarySha256
+ok 33 - merge rejects Bun AOT shards with different compiler binarySha256
+  ---
+  duration_ms: 62.783151
+  type: 'test'
+  ...
+# Subtest: merge rejects Bun AOT shards with different compiler artifactUrl
+ok 34 - merge rejects Bun AOT shards with different compiler artifactUrl
+  ---
+  duration_ms: 52.134731
+  type: 'test'
+  ...
+# Subtest: merge rejects Bun AOT shards with different compiler revision
+ok 35 - merge rejects Bun AOT shards with different compiler revision
+  ---
+  duration_ms: 66.663667
+  type: 'test'
+  ...
+# Subtest: merge retains identical Bun AOT compiler provenance per shard
+ok 36 - merge retains identical Bun AOT compiler provenance per shard
+  ---
+  duration_ms: 65.761859
+  type: 'test'
+  ...
+# Subtest: report distinguishes adapted Wasm input and excludes mismatches from every ranking
+ok 37 - report distinguishes adapted Wasm input and excludes mismatches from every ranking
+  ---
+  duration_ms: 99.531898
+  type: 'test'
+  ...
+# Subtest: compiler nonzero exit fails even when it wrote a binary
+ok 38 - compiler nonzero exit fails even when it wrote a binary
+  ---
+  duration_ms: 980.123029
+  type: 'test'
+  ...
+# Subtest: compiler unsupported diagnostic retains build-failed status
+ok 39 - compiler unsupported diagnostic retains build-failed status
+  ---
+  duration_ms: 506.269967
+  type: 'test'
+  ...
+# Subtest: memory limit failure in check is retained in result JSON
+ok 40 - memory limit failure in check is retained in result JSON
+  ---
+  duration_ms: 845.432
+  type: 'test'
+  ...
+# Subtest: memory limit failure in warmup is retained in result JSON
+ok 41 - memory limit failure in warmup is retained in result JSON
+  ---
+  duration_ms: 756.633284
+  type: 'test'
+  ...
+# Subtest: memory limit failure in timing is retained in result JSON
+ok 42 - memory limit failure in timing is retained in result JSON
+  ---
+  duration_ms: 787.203132
+  type: 'test'
+  ...
+# Subtest: memory limit failure in rss is retained in result JSON
+not ok 43 - memory limit failure in rss is retained in result JSON
+  ---
+  duration_ms: 583.717896
+  type: 'test'
+  location: '/home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:83:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    ========================================================================
+      perry             fixture 1
+      benches 1 · runs 1 (warmup 0) · rss runs 1
+    ========================================================================
+    spawn overhead (/bin/true): 2.01 ms median
+    
+    
+    ### test.ts
+      perry                 95.4 ms ±0.0   rss n/a   bin 1 KB   build 0.04 s
+        RUN-FAILED (rss): spawn /usr/bin/time ENOENT
+    
+    wrote /tmp/js-compiled-harness-c4K0Cm/results/latest.json
+    
+    + actual - expected
+    
+    + 'run-failed'
+    - 'out-of-memory'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'out-of-memory'
+  actual: 'run-failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:85:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Node is the oracle when runners=perry
+not ok 44 - Node is the oracle when runners=perry
+  ---
+  duration_ms: 474.625229
+  type: 'test'
+  location: '/home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:93:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'run-failed' !== 'ok'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ok'
+  actual: 'run-failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:95:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Node is the oracle when runners=perry,node
+not ok 45 - Node is the oracle when runners=perry,node
+  ---
+  duration_ms: 648.097222
+  type: 'test'
+  location: '/home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:93:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'run-failed' !== 'ok'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ok'
+  actual: 'run-failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:95:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Node runs first while unavailable selected runners remain recorded
+not ok 46 - Node runs first while unavailable selected runners remain recorded
+  ---
+  duration_ms: 635.075619
+  type: 'test'
+  location: '/home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:104:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'run-failed' !== 'ok'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ok'
+  actual: 'run-failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/agent/projects/js-compiled-clever-wasm/harness/run.test.mjs:106:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: tsn is an extra compiled runner over the original source through the build wrapper
+ok 47 - tsn is an extra compiled runner over the original source through the build wrapper
+  ---
+  duration_ms: 2.10658
+  type: 'test'
+  ...
+# Subtest: tsn verifies pinned release provenance and actual version output
+ok 48 - tsn verifies pinned release provenance and actual version output
+  ---
+  duration_ms: 54.915037
+  type: 'test'
+  ...
+# Subtest: tsn refuses changed bytes before executing the binary
+ok 49 - tsn refuses changed bytes before executing the binary
+  ---
+  duration_ms: 13.314366
+  type: 'test'
+  ...
+# Subtest: tsn refuses mismatched installed provenance before executing the binary
+ok 50 - tsn refuses mismatched installed provenance before executing the binary
+  ---
+  duration_ms: 10.56566
+  type: 'test'
+  ...
+# Subtest: tsn refuses an unexpected --version before building
+ok 51 - tsn refuses an unexpected --version before building
+  ---
+  duration_ms: 63.874401
+  type: 'test'
+  ...
+# Subtest: tsn records exact input, wrapper compile command and full provenance
+ok 52 - tsn records exact input, wrapper compile command and full provenance
+  ---
+  duration_ms: 853.043751
+  type: 'test'
+  ...
+# Subtest: tsn records unavailable instead of falling back to a tsn on PATH
+ok 53 - tsn records unavailable instead of falling back to a tsn on PATH
+  ---
+  duration_ms: 257.953429
+  type: 'test'
+  ...
+# Subtest: tsn build failures retain provenance and cannot run a partial executable
+ok 54 - tsn build failures retain provenance and cannot run a partial executable
+  ---
+  duration_ms: 587.245369
+  type: 'test'
+  ...
+# Subtest: benchmark workflow installs the pinned tsn only when tsn is selected
+ok 55 - benchmark workflow installs the pinned tsn only when tsn is selected
+  ---
+  duration_ms: 1.13157
+  type: 'test'
+  ...
+# Subtest: js2wasm manifest compile command reproduces the emitted module
+ok 56 - js2wasm manifest compile command reproduces the emitted module # SKIP
+  ---
+  duration_ms: 1.06337
+  type: 'test'
+  ...
+# Subtest: Wasmtime setup uses local scratch and cleans up after download failure
+ok 57 - Wasmtime setup uses local scratch and cleans up after download failure # SKIP
+  ---
+  duration_ms: 0.165362
+  type: 'test'
+  ...
+# Subtest: failed Wasm toolchain verification aborts before benchmarking
+ok 58 - failed Wasm toolchain verification aborts before benchmarking
+  ---
+  duration_ms: 112.728981
+  type: 'test'
+  ...
+# Subtest: failed AssemblyScript compilation does not claim the original input was compiled
+ok 59 - failed AssemblyScript compilation does not claim the original input was compiled
+  ---
+  duration_ms: 333.4851
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 34
+# fail 4
+# cancelled 0
+# skipped 21
+# todo 0
+# duration_ms 10805.501419

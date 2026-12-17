@@ -3,6 +3,7 @@ import path from "node:path";
 import { WASMTIME, makeWasmtimeCommand, wasmtimeBytes, wasmtimeVersion } from "./wasm-toolchain.mjs";
 import { CLEVER_WASM, CLEVER_WASM_HOST_KIND, cleverWasmBytes, cleverWasmVersion, makeCleverWasmCommand } from "./clever-wasm-toolchain.mjs";
 import { BUN_AOT, verifyBunAotToolchain } from "./bun-aot-toolchain.mjs";
+import { TSN_BIN, verifyTsnToolchain } from "./tsn-toolchain.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
 const BIN = (n) => path.join(ROOT, "node_modules", ".bin", n);
@@ -214,6 +215,17 @@ export const RUNNERS = {
     compile: (file, out) => [BUN_AOT, "compile", "--trim", "--outfile", out, file],
   },
 
+  tsn: {
+    label: "tsn",
+    tier: "extra",
+    mode: "compiled",
+    sourcePolicy: "original",
+    requires: TSN_BIN,
+    version: [TSN_BIN, "--version"],
+    compilerProvenance: verifyTsnToolchain,
+    compile: (file, out) => [process.execPath, path.join(ROOT, "harness", "tsn-build.mjs"), file, out],
+  },
+
   "deno-compile": {
     label: "deno compile",
     tier: "extra",
@@ -254,6 +266,9 @@ export function missingDependency(name) {
   const r = RUNNERS[name];
   if (name === "bun-aot") {
     try { verifyBunAotToolchain(); } catch (error) { return `unverified experimental Bun AOT: ${error.message} (run scripts/setup-bun-aot.sh)`; }
+  }
+  if (name === "tsn") {
+    try { verifyTsnToolchain(); } catch (error) { return `unverified tsn toolchain: ${error.message} (run scripts/setup-tsn.sh)`; }
   }
   if (r.requires && !existsSync(r.requires)) return r.requires;
   if (name === "geatsc" && !commandExists(CXX)) return `${CXX} (C++20 compiler; set CXX)`;
