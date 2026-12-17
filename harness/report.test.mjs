@@ -70,7 +70,7 @@ test("report distinguishes adapted Wasm input and excludes mismatches from every
     assert.match(compileTime, /\| bench\s+\| js2wasm\s+\| assemblyscript\s+\|/);
     assert.match(compileTime, /\| test\s+\|\s+-\s+\|\s+\*\*0\.01\*\*/);
     const compilePage = page.split("<h2>Compile time")[1].split("</section>")[0];
-    assert.match(compilePage, /<th scope="col">js2wasm<\/th><th scope="col">assemblyscript<\/th>/);
+    assert.match(compilePage, /<th scope="col" data-runner="js2wasm">js2wasm<\/th><th scope="col" data-runner="assemblyscript">assemblyscript<\/th>/);
     assert.match(compilePage, /<td class="empty"[^>]*>&mdash;<\/td>/);
     assert.match(compilePage, /<span class="v">0\.01<\/span>/);
     const nativeSize = markdown.split("## Native executable size")[1].split("## Wasm module size")[0];
@@ -80,6 +80,23 @@ test("report distinguishes adapted Wasm input and excludes mismatches from every
     assert.match(page, /Metric rankings include successful runs not flagged as differing from Node's RESULT, regardless of input mode/);
     assert.doesNotMatch(page, /Only Wasm runs with the matching source are eligible/);
     assert.match(page, /not a self-contained Wasm executable/);
+    const embed = readFileSync(path.join(dir, "embed.html"), "utf8");
+    assert.match(embed, /<body class="embed">/);
+    assert.match(embed, /href="index\.html"/);
+    assert.match(page, /href="REPORT\.md"/);
+    for (const pageText of [page, embed]) {
+      assert.match(pageText, /href="latest\.json"/);
+      assert.match(pageText, /href="REPORT\.md"/);
+      assert.doesNotMatch(pageText, /(?:href|src)="\//);
+      assert.doesNotMatch(pageText, /jlucaso1\.github\.io/);
+      assert.match(pageText, /<section id="run">/);
+      assert.match(pageText, /<section id="coverage">/);
+      assert.match(pageText, /<section id="metric-time" data-metric="time">/);
+      assert.match(pageText, /<tr data-bench="test">/);
+      assert.match(pageText, /data-runner="node"/);
+      assert.match(pageText, /URLSearchParams/);
+      assert.match(pageText, /body\.embed\{/);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

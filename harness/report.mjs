@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Renders results/latest.json into results/REPORT.md and site/index.html.
+// Renders results/latest.json into results/REPORT.md, site/index.html and
+// the compact embeddable site/embed.html for use on external websites.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { ROOT } from "./runners.mjs";
@@ -9,6 +10,7 @@ const inPath = args.find((a) => !a.startsWith("--")) ?? path.join(ROOT, "results
 const arg = (n, d) => args.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
 const mdOut = arg("md", path.join(ROOT, "results", "REPORT.md"));
 const htmlOut = arg("html", path.join(ROOT, "site", "index.html"));
+const embedOut = arg("embed", path.join(path.dirname(htmlOut), "embed.html"));
 
 const data = JSON.parse(readFileSync(inPath, "utf8"));
 const benches = Object.keys(data.benches);
@@ -153,18 +155,18 @@ function metricSection(m) {
       const tip = `${cols[i]} 路 ${shortName(b)}: ${m.fmt(v)} ${m.unit}` + (m.key === "time" && x.time ? ` (min ${m.fmt(x.time.min)}, sd ${x.time.stddev.toFixed(1)}, n=${x.time.runs})` : "");
       return `<td class="num${v === best ? " best" : ""}" title="${esc(tip)}"><span class="bar" style="width:${pct.toFixed(1)}%"></span><span class="v">${m.fmt(v)}</span></td>`;
     });
-    return `<tr><th scope="row">${esc(shortName(b))}</th>${cells.join("")}</tr>`;
+    return `<tr data-bench="${esc(shortName(b))}"><th scope="row">${esc(shortName(b))}</th>${cells.join("")}</tr>`;
   });
-  return `<section><h2>${esc(m.title)} <span class="unit">${esc(m.unit)}</span></h2>
+  return `<section id="metric-${m.key}" data-metric="${m.key}"><h2>${esc(m.title)} <span class="unit">${esc(m.unit)}</span></h2>
 <p class="note">${esc(m.note)}. Bar length is the value relative to the slowest/largest runner in that row; bold is the row winner.</p>
-<div class="scroll"><table><thead><tr><th scope="col">bench</th>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
+<div class="scroll"><table><thead><tr><th scope="col">bench</th>${cols.map((c) => `<th scope="col" data-runner="${esc(c)}">${esc(c)}</th>`).join("")}</tr></thead>
 <tbody>${rows.join("")}</tbody></table></div></section>`;
 }
 
-const coverageSection = `<section><h2>Coverage</h2>
+const coverageSection = `<section id="coverage"><h2>Coverage</h2>
 <p class="note">Whether the program compiled, ran, and produced the same <code>RESULT</code> line as Node.</p>
-<div class="scroll"><table><thead><tr><th scope="col">bench</th>${runners.map((r) => `<th scope="col">${esc(r)}</th>`).join("")}</tr></thead><tbody>
-${benches.map((b) => `<tr><th scope="row">${esc(shortName(b))}</th>${runners.map((r) => {
+<div class="scroll"><table><thead><tr><th scope="col">bench</th>${runners.map((r) => `<th scope="col" data-runner="${esc(r)}">${esc(r)}</th>`).join("")}</tr></thead><tbody>
+${benches.map((b) => `<tr data-bench="${esc(shortName(b))}"><th scope="row">${esc(shortName(b))}</th>${runners.map((r) => {
   const s = statusOf(rec(b, r));
   return `<td class="st st-${s.code}" title="${esc(rec(b, r)?.error ?? s.label)}">${esc(s.label)}</td>`;
 }).join("")}</tr>`).join("")}
@@ -188,9 +190,9 @@ const hashDisclosure = (hash) => hash ? disclosure(hash, `${hash.slice(0, 12)}鈥
 
 const wasmInputRows = benches.flatMap((b) => runners.filter((r) => rec(b, r)?.artifactKind === "wasm").map((r) => {
   const x = rec(b, r);
-  return `<tr><th scope="row">${esc(shortName(b))}</th><td>${esc(r)}</td><td>${esc(x.sourceMode ?? "not built")}</td><td class="l"><code>${esc(x.sourcePath ?? "-")}</code></td><td class="l"><code>${esc(x.generatedPath ?? "-")}</code></td><td>${esc(x.adaptation?.version ?? "direct input")}</td><td class="l">${hashDisclosure(x.sourceSha256)}</td><td class="l">${hashDisclosure(x.generatedSha256)}</td></tr>`;
+  return `<tr data-bench="${esc(shortName(b))}"><th scope="row">${esc(shortName(b))}</th><td>${esc(r)}</td><td>${esc(x.sourceMode ?? "not built")}</td><td class="l"><code>${esc(x.sourcePath ?? "-")}</code></td><td class="l"><code>${esc(x.generatedPath ?? "-")}</code></td><td>${esc(x.adaptation?.version ?? "direct input")}</td><td class="l">${hashDisclosure(x.sourceSha256)}</td><td class="l">${hashDisclosure(x.generatedSha256)}</td></tr>`;
 })).join("");
-const wasmInputSection = wasmInputRows ? `<section><h2>Wasm/WASI input provenance</h2>
+const wasmInputSection = wasmInputRows ? `<section id="wasm-provenance"><h2>Wasm/WASI input provenance</h2>
 <p class="note"><code>original</code> means the canonical fixture was compiled directly. <code>adapted</code> means a bounded generated input was used; adapted coverage is not direct TypeScript coverage. Metric rankings include successful runs not flagged as differing from Node's RESULT, regardless of input mode; original and adapted inputs are identified separately above.</p>
 <div class="scroll"><table class="provenance"><thead><tr><th>bench</th><th>runner</th><th>input</th><th>source</th><th>generated input</th><th>adapter</th><th>source SHA-256</th><th>generated SHA-256</th></tr></thead><tbody>${wasmInputRows}</tbody></table></div></section>` : "";
 
@@ -201,7 +203,46 @@ const versionRows = runners.map((r) => {
 const porfforCommitRow = data.meta.porfforCommit
   ? `<tr><th scope="row">porffor commit</th><td class="l">${hashDisclosure(data.meta.porfforCommit)}</td></tr>` : "";
 
-const html = `<!doctype html>
+// External sites scope an embed with ?bench=10-fib&metric=time&runner=node,perry.
+// Without those parameters the page renders in full, as before.
+const filterScript = `<script>
+const params = new URLSearchParams(location.search);
+const list = (name) => {
+  const values = params.get(name)?.split(",").map((s) => s.trim()).filter(Boolean) ?? [];
+  return values.length ? values : null;
+};
+const metrics = list("metric"), benches = list("bench"), runners = list("runner");
+if (metrics) {
+  document.querySelectorAll("section").forEach((s) => {
+    const keep = s.id === "run" || (s.dataset.metric && metrics.includes(s.dataset.metric));
+    if (!keep) s.style.display = "none";
+  });
+}
+if (benches) {
+  document.querySelectorAll("tr[data-bench]").forEach((r) => {
+    if (!benches.includes(r.dataset.bench)) r.style.display = "none";
+  });
+  document.querySelectorAll("section").forEach((s) => {
+    const rows = [...s.querySelectorAll("tr[data-bench]")];
+    if (rows.length && rows.every((r) => r.style.display === "none")) s.style.display = "none";
+  });
+}
+if (runners) {
+  document.querySelectorAll("table").forEach((t) => {
+    const head = t.querySelector("thead th[data-runner]");
+    if (!head) return;
+    const hide = new Set();
+    [...head.parentElement.children].forEach((c, i) => {
+      if (c.dataset.runner && !runners.includes(c.dataset.runner)) hide.add(i);
+    });
+    t.querySelectorAll("tr").forEach((r) => {
+      hide.forEach((i) => { if (r.children[i]) r.children[i].style.display = "none"; });
+    });
+  });
+}
+</script>`;
+
+const renderPage = (embedPage) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JavaScript/TypeScript compiler benchmark results</title>
 <style>
@@ -245,11 +286,14 @@ dl.env dt{color:var(--muted)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em}
 a{color:var(--bar)}
 footer{color:var(--muted);font-size:.8rem;margin-top:2rem}
-</style></head><body><main>
+body.embed{padding:1rem .75rem 1.5rem}
+body.embed section{padding:.7rem .8rem;margin:0 0 .7rem}
+body.embed h1{font-size:1.15rem}
+</style></head><body${embedPage ? ' class="embed"' : ""}><main>
 <h1>JavaScript/TypeScript benchmarks</h1>
 <p class="sub">Runtimes and compilers measured on execution time, peak memory, artifact size, compile time and coverage. Wasm/WASI timings measure the cold Wasmtime host process, not a self-contained Wasm executable.</p>
 
-<section><h2>Run</h2>
+<section id="run"><h2>Run</h2>
 <dl class="env">
 <dt>Finished</dt><dd>${esc(data.meta.finishedAt ?? data.meta.startedAt)}</dd>
 <dt>Machine</dt><dd>${esc(data.meta.cpuModel ?? "unknown")} 路 ${data.meta.cpus} threads 路 ${data.meta.totalMemGb} GB 路 ${esc(data.meta.platform)}/${esc(data.meta.arch)}</dd>
@@ -264,10 +308,14 @@ ${coverageSection}
 ${wasmInputSection}
 ${METRICS.map(metricSection).join("\n")}
 
-<footer>Generated by <code>harness/report.mjs</code>. Raw data: <a href="latest.json">latest.json</a>.</footer>
-</main></body></html>
+${embedPage
+  ? `<footer>Independent benchmark results. Full report: <a href="index.html">index.html</a>. Data: <a href="latest.json">latest.json</a> 路 <a href="REPORT.md">REPORT.md</a>.</footer>`
+  : `<footer>Generated by <code>harness/report.mjs</code>. Raw data: <a href="latest.json">latest.json</a> 路 <a href="REPORT.md">REPORT.md</a>.</footer>`}
+</main>${filterScript}</body></html>
 `;
 
 mkdirSync(path.dirname(htmlOut), { recursive: true });
-writeFileSync(htmlOut, html);
-console.log(`wrote ${mdOut} and ${htmlOut}`);
+writeFileSync(htmlOut, renderPage(false));
+mkdirSync(path.dirname(embedOut), { recursive: true });
+writeFileSync(embedOut, renderPage(true));
+console.log(`wrote ${mdOut}, ${htmlOut} and ${embedOut}`);
