@@ -306,6 +306,7 @@ const results = {
     referenceVersion,
     toolchains,
     bunAot: compilerProvenance["bun-aot"] ?? null,
+    tsn: compilerProvenance["tsn"] ?? null,
     wasmtimeHostVersion: pinnedWasmtimeVersion,
     selectedRunners: opts.runners,
     unavailableRunners: Object.fromEntries(unavailable),
