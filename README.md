@@ -27,6 +27,7 @@ Extras, enabled with `--runners=all`:
 | `shermes` | [facebook/hermes](https://github.com/facebook/hermes) (`static_h` branch) — AOT JS/TS → Hermes IR → C → native |
 | `quickjs-ng` | [quickjs-ng/quickjs](https://github.com/quickjs-ng/quickjs) — compiles JS to standalone executable bundling bytecode and engine |
 | `bun-aot` | [oven-sh/bun](https://github.com/oven-sh/bun) [Ahead-of-time compilation](https://bun.com/docs/compiler/aot), `bun compile --compile --aot --trim --explain=trim --explain=missed-optimizations`; machine code with a trimmed runtime |
+| `tsn` | [typenoon/tsn](https://github.com/typenoon/tsn) — a TypeScript subset compiled ahead of time to native executables through C (`gcc`/`clang -O2`); release archives pinned in [`scripts/tsn.json`](scripts/tsn.json) |
 | `bun-compile` | `bun build --compile` — bundles the code **with the engine** |
 | `deno-compile` | `deno compile` (V8) — same idea |
 | `deno-compile-quickjs` | `deno compile --engine quickjs` — smaller, experimental engine |
@@ -59,6 +60,7 @@ npm ci
 ./scripts/setup.sh                 # vendors native tools, pinned jz/WABT, and Wasmtime
 
 ./scripts/setup-bun-aot.sh         # optional experimental Bun AOT, Linux x86_64
+./scripts/setup-tsn.sh             # optional tsn v0.5.3 release, Linux x86_64/arm64 or macOS arm64
 
 node harness/run.mjs --list        # benches and runners
 node harness/run.mjs               # the core candidates, 5 runs each
@@ -118,7 +120,7 @@ and link to `latest.json` when a reader needs the raw numbers.
 Keep a link to the full report next to reused numbers. Readers can check the
 machine, dates and method there.
 
-Requires Node 24+, `clang` (scriptc executable linking, Perry, Static Hermes, jz-native), a C++20 compiler (`c++` by default; set `CXX` to another compiler executable for geatsc), `cc` (Porffor, QuickJS-ng), `cmake`, `ninja`, ICU development headers and Python 3 (Static Hermes), and GNU `time` on Linux (peak RSS). jz-native also builds pinned WABT `wasm2c` sources. The Wasm compiler, WASI shim, TypeScript, and separate Binaryen versions and integrity hashes are pinned in [`package-lock.json`](package-lock.json). [`scripts/setup-wasm.sh`](scripts/setup-wasm.sh) pins the Wasmtime release and verifies its archive SHA-256 before installation. npm package version/integrity and the upstream git revision are distinct provenance; no upstream commit is inferred from the npm package. Wasmtime setup and Wasm runner execution currently require Linux x86_64. The Node/Perry comparison also runs on macOS using BSD `time -l` and a `ps` process-tree watchdog. Run `npm test` to check watchdog behavior.
+Requires Node 24+, `clang` (scriptc executable linking, Perry, Static Hermes, jz-native), a C++20 compiler (`c++` by default; set `CXX` to another compiler executable for geatsc), `cc` (Porffor, QuickJS-ng, tsn `--release`), `cmake`, `ninja`, ICU development headers and Python 3 (Static Hermes), and GNU `time` on Linux (peak RSS). jz-native also builds pinned WABT `wasm2c` sources. The Wasm compiler, WASI shim, TypeScript, and separate Binaryen versions and integrity hashes are pinned in [`package-lock.json`](package-lock.json). [`scripts/setup-wasm.sh`](scripts/setup-wasm.sh) pins the Wasmtime release and verifies its archive SHA-256 before installation. npm package version/integrity and the upstream git revision are distinct provenance; no upstream commit is inferred from the npm package. Wasmtime setup and Wasm runner execution currently require Linux x86_64. The Node/Perry comparison also runs on macOS using BSD `time -l` and a `ps` process-tree watchdog. Run `npm test` to check watchdog behavior.
 
 Perry, scriptc, and geatsc use exact releases in `package-lock.json`. Geatsc 1.0.34
 requires the pinned `@geastack/core` and `@geastack/host` packages for its built-in
@@ -168,6 +170,34 @@ parts; it does not make the executable runtime-free. These semantics differ from
 the stable JIT candidates, so output parity and failed builds remain part of the
 comparison. Results record the compiler commit, binary checksum, source hash,
 and compile command. No upstream performance numbers are used as suite results.
+
+### tsn
+
+`tsn` is an extra compiled candidate. It is a static TypeScript subset that
+compiles ahead of time to a standalone native executable. The compiler is
+written in Rust and takes its front end from the TypeScript checker. The
+harness compiles the canonical source unchanged with
+`tsn build --no-cache --release`, which lowers the whole program to C and
+optimizes it with `gcc` or `clang -O2`. `--no-cache` forces a real compile of
+the entry point instead of a cached copy. The build wrapper sets
+`TSN_NO_TELEMETRY=1`, so benchmark builds send no telemetry.
+
+Setup downloads the release archive pinned in
+[`scripts/tsn.json`](scripts/tsn.json) (v0.5.3, commit
+`3b39eae573689c86474d15df37dbf401b2514909`), checks the archive SHA-256 from
+the upstream `SHA256SUMS.txt`, and writes the installed provenance to
+`vendor/tsn/provenance.json`. The harness rechecks the extracted binary
+SHA-256 and the `--version` output before every compile and records the tag,
+commit, archive and binary checksums, and executable size in each result.
+A missing or changed binary records the runner as unavailable. It never
+falls back to a `tsn` found on PATH.
+
+The first build on a fresh machine also compiles the shared runtime units
+into the tsn content cache, which takes about a minute on the local arm64
+probe. Later entry point builds reuse those units. Benchmark shards run on
+fresh machines, so their recorded build time includes that first population.
+Hosted CI runs [`harness/tsn-smoke.mjs`](harness/tsn-smoke.mjs) to compare
+copied executables against Node with an empty PATH.
 
 ## Benchmarks
 

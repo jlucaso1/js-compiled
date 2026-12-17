@@ -1,0 +1,22 @@
+{
+  "version": "0.5.3",
+  "commit": "3b39eae573689c86474d15df37dbf401b2514909",
+  "releaseUrl": "https://github.com/typenoon/tsn/releases/tag/v0.5.3",
+  "archives": {
+    "linux/x64": {
+      "asset": "tsn-linux-x86_64.tar.gz",
+      "sha256": "2c6b52e3333a7063e40a9f6648d766ebee89646fc684ad1f3de59299f8033844",
+      "binarySha256": "0f0455d3f79e058ca716fc827a1d96d5de4026eea1f31608578c997929da5cf2"
+    },
+    "linux/arm64": {
+      "asset": "tsn-linux-aarch64.tar.gz",
+      "sha256": "5972b4263441d76cf8c9ec0b661b6f60364217c2228c0a26e4cc0bf1885a4dd3",
+      "binarySha256": "c7e112d98517b49aad793b77fe3325bfa145374890acf7021f850924025e1a85"
+    },
+    "darwin/arm64": {
+      "asset": "tsn-darwin-aarch64.tar.gz",
+      "sha256": "b252a28f95663f894b1cedfde091981d2aba94851964b497a9bb5cfeccee17e1",
+      "binarySha256": "e96ae1a0ac062a8b66833f94e911dafb4143c644bbd64b1d49c0b462c4758110"
+    }
+  }
+}
