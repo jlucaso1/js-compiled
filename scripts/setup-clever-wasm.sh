@@ -49,7 +49,7 @@ command -v clang >/dev/null || { echo "error: clang not found (upstream tools/bu
 command -v git >/dev/null || { echo "error: git not found (needed to fetch the pinned clever-wasm commit)" >&2; exit 1; }
 
 mkdir -p build/.cache vendor/clever-wasm
-TMP="$(mktemp -d build/.cache/clever-wasm.XXXXXX)"
+TMP="$(mktemp -d "$PWD/build/.cache/clever-wasm.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
 CLEVER_URL="https://github.com/cleverlang/cleverlang/releases/download/v${CLEVERLANG_VERSION}/${ASSET}"
